@@ -38,7 +38,7 @@ Com Node.js e Python instalados, execute `npm ci`, `npx playwright install chrom
 
 ### Edições de visitante
 
-A interface do catálogo usa componentes do Bootstrap 5.3.8 servidos pelo próprio site. Os aplicativos preservam as interfaces de seus respectivos repositórios.
+A interface do catálogo usa componentes do Bootstrap 5.3.8 servidos pelo próprio site. Os aplicativos preservam as interfaces de seus respectivos repositórios. O Estúdio de formas carrega sob demanda a geometria TorusKnotGeometry do Three.js 0.180.0 e renderiza no Canvas 2D.
 
 O serviço de visitantes do ProjectChat está em `integrations/projectchat/`. Execute `python build.py` nessa pasta e publique com `npx wrangler@4 deploy` na conta Cloudflare responsável pelo Worker. O build usa uma revisão fixa do cliente original. Um Durable Object por sala armazena as duas identidades, mensagens e anexos. A expiração é aplicada a cada acesso e um alarme remove os dados.
 

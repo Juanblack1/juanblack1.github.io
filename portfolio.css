@@ -279,7 +279,7 @@ body {
 }
 .chapter-head p {
   max-width: 36ch;
-  color: #585b54;
+  color: #484c45;
   font-size: 16px;
   line-height: 1.5;
 }
@@ -548,7 +548,7 @@ body {
 }
 .bio-text > p {
   font-size: 17px;
-  color: #575b55;
+  color: #484c45;
   margin-bottom: 15px;
 }
 .bio-text > p:first-child {
@@ -933,3 +933,6 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+@media (min-width:701px){.opening{min-height:calc(100svh - 68px);display:flex;flex-direction:column}.opening-grid{flex:1}.opening-foot{flex:none}}
+@media(max-width:700px){.bio h2{font-size:clamp(50px,11vw,62px)}}
