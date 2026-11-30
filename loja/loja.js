@@ -471,11 +471,11 @@ async function submitOrder(e) {
     announce(err.message)
   } finally {
     pending = false
-    const submit = selected
-    if (submit) {
+    for (const submit of document.querySelectorAll('#checkout button, #confirm-reviewed')) {
       submit.disabled = false
       submit.textContent = 'Confirmar pedido de teste'
     }
+    if (designRoute() === 'checkout') paintDesign()
   }
 }
 document.addEventListener('click', async (e) => {
