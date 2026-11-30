@@ -1,4 +1,5 @@
-import { request, visitorState, ink } from '../loja/client.js'
+import { request, visitorState, ink } from '../loja/client.js?v=studio4'
+import { renderFrontend } from '../loja/frontend.js'
 const $ = (s) => document.querySelector(s)
 const escape = (s) =>
   String(s).replace(
@@ -250,6 +251,7 @@ function differences() {
                   : p[k]),
           )
   }
+  if (JSON.stringify(before.frontend) !== JSON.stringify(draft.frontend)) result.unshift('Nova estrutura, estilos e interações da vitrine')
   return result
 }
 function preview() {
@@ -261,6 +263,12 @@ function preview() {
     c.products[0]
   const src = (id) => '../loja/imagens/' + (images[id] ? id : 'arco') + '.webp'
   const root = $('#shop-preview')
+  if (c.frontend) {
+    renderFrontend(root, c, (action, id) => {
+      const product = c.products.find(p => p.id === id)
+      notice(product ? product.name + ' · ação disponível na loja aplicada.' : 'Abra a loja aplicada para testar este fluxo.')
+    }, true)
+  } else {
   root.innerHTML =
     '<div class="preview-brand"><strong>' +
     escape(c.brand) +
@@ -304,6 +312,7 @@ function preview() {
   hero.style.color = ink(c.background)
   cta.style.background = c.accent
   cta.style.color = ink(c.accent)
+  }
   const changes = differences()
   $('#changes').hidden = !changes.length
   $('#diff').innerHTML = changes
@@ -363,7 +372,7 @@ $('#ask').onsubmit = (e) => {
   if (question.length < 2) return
   perform(async () => {
     notice('Preparando sua proposta com a IA da VJHTECH…')
-    const signature = JSON.stringify([token, saved.version, question, draft])
+    const signature = JSON.stringify([token, saved.version, question, draft, $('#design-mode').checked])
     if (retryProposal?.signature !== signature)
       retryProposal = { signature, id: crypto.randomUUID() }
     const r = await request(
@@ -372,6 +381,7 @@ $('#ask').onsubmit = (e) => {
         requestId: retryProposal.id,
         version: saved.version,
         base: draft,
+        design: $('#design-mode').checked,
         question,
       },
       token,
@@ -422,6 +432,7 @@ document.addEventListener('click', (e) => {
         renderEditor()
       })
   } else if (b.dataset.example) {
+    $('#design-mode').checked = b.hasAttribute('data-redesign')
     $('#prompt').value = b.dataset.example
     $('#prompt').focus()
   } else if (b.id === 'new-product') {

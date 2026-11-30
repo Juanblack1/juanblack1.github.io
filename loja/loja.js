@@ -1,4 +1,5 @@
-import { read, save, request, visitorState, ink } from './client.js'
+import { read, save, request, visitorState, ink } from './client.js?v=studio4'
+import { renderFrontend } from './frontend.js'
 const $ = (s) => document.querySelector(s)
 const money = (n) =>
   (n / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -135,6 +136,17 @@ function applyShop(shop) {
   ]
     .map((c) => `<button data-cat="${safe(c)}">${safe(c)}</button>`)
     .join('')
+  const generated = $('#generated-view')
+  generated.hidden = !cfg.frontend
+  for (const section of $('#vitrine').children)
+    if (section !== generated) section.hidden = !!cfg.frontend
+  if (cfg.frontend) renderFrontend(generated, cfg, (action, id) => {
+    if (action === 'add') change(id, 1)
+    if (action === 'details') showDetail(id)
+    if (action === 'cart') location.hash = 'sacola'
+    if (action === 'orders') location.hash = 'pedidos'
+    if (action === 'assistant') openChat()
+  })
   if (!shop.version) return
   document.title = cfg.brand + ' · Homologação'
   document.body.classList.add('custom-store')

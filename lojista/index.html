@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Ateliê do Lojista · VJHTECH</title>
     <link rel="stylesheet" href="./painel.css" />
-    <script type="module" src="./painel.js"></script>
+    <script type="module" src="./painel.js?v=studio4"></script>
   </head>
   <body>
     <header class="mast">
@@ -51,6 +51,7 @@
                 required
                 placeholder="Ex.: Mude o nome para Casa Solar, use tons de terracota e crie o cupom CASA15 com 15% de desconto."
               ></textarea>
+              <label style="display:flex;align-items:center;gap:.55rem;margin:.6rem 0"><input type="checkbox" id="design-mode" style="width:auto"> Criar um novo frontend completo</label>
               <div class="ask-foot">
                 <small id="quota">Consultando cota…</small
                 ><button class="primary" id="generate" disabled>
@@ -60,7 +61,7 @@
             </form>
             <div class="examples">
               <button
-                data-example="Transforme a loja em Casa Solar, com fundo areia, botões terracota, um novo título e destaque a luminária Lua Mesa."
+                data-redesign data-example="Redesenhe toda a vitrine como uma revista de design chamada Casa Solar. Crie uma abertura editorial, um quiz interativo sobre meu espaço e um catálogo com os produtos da loja."
               >
                 Redesenhar a vitrine</button
               ><button

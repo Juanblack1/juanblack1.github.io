@@ -5,7 +5,7 @@ export const projects = [
     name: 'Ateliê do Lojista',
     group: 'IA e automação',
     tech: 'IA VJHTECH · Python · SQLite',
-    desc: 'Configure sua loja por conversa. Revise a vitrine, ajuste o catálogo, os cupons e o frete e acompanhe os pedidos de teste.',
+    desc: 'Crie uma vitrine por conversa, de um catálogo editorial a um quiz interativo. Teste a prévia e aplique o design à sua loja de homologação.',
     embed: './lojista/',
     source: 'lojista',
     image: 'atelie-do-lojista',

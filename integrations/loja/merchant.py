@@ -80,9 +80,17 @@ def validate(key, value):
 
 
 def validate_shop(raw):
-    if not isinstance(raw, dict) or set(raw) != set(DEFAULT) | {"products"}:
+    if not isinstance(raw, dict) or set(raw) - {"frontend"} != set(DEFAULT) | {"products"}:
         raise ValueError("Configuração incompleta.")
     out = {k: validate(k, raw[k]) for k in DEFAULT}
+    if "frontend" in raw:
+        page = raw["frontend"]
+        limits = {"html": 18000, "css": 18000, "js": 12000}
+        if not isinstance(page, dict) or set(page) != set(limits) or not all(
+            isinstance(page[k], str) and len(page[k]) <= limit for k, limit in limits.items()
+        ) or not page["html"].strip() or not page["css"].strip():
+            raise ValueError("A vitrine precisa de HTML e CSS válidos.")
+        out["frontend"] = page
     if not (out["pickup"] or out["shipping"]):
         raise ValueError("Mantenha pelo menos uma forma de recebimento.")
     products = raw["products"]
@@ -127,7 +135,11 @@ def save(db, visitor, version, config):
     return {"version": version + 1, "config": clean}
 
 
-def suggest(question, shop, complete):
+def suggest(question, shop, complete, design=False):
+    design = design or bool(re.search(
+        r"front[ -]?end|redesenh|redesign|totalmente diferente|calculadora|quiz|interativ|carrossel|nova se[çc][ãa]o", question, re.I
+    ))
+
     instruction = (
         "Você configura a loja de homologação de um lojista brasileiro. Entenda a instrução e devolva somente JSON "
         'no formato {"changes":{campos da loja alterados},"products":[{id e campos alterados}],"message":"resumo curto em pt-BR"}. '
@@ -135,20 +147,34 @@ def suggest(question, shop, complete):
         "layout=grade ou lista; featured=id de produto visível. coupon=vazio para desativar; percent=0..100. pickup/ shipping são booleanos. "
         "Produtos novos precisam de id slug, name, description, category, price, stock, photo, visible. photo=arco,tecla,pulso,lua,eixo ou estojo. "
         "Para remover, marque visible=false. Preserve ao menos um produto visível e um meio de recebimento. "
-        "Se um pedido não puder ser atendido, explique em message e devolva alterações vazias. Não produza HTML, scripts ou URLs. "
+        "Se um pedido não puder ser atendido, explique em message e devolva alterações vazias. Para pedidos de design, seções ou interações novas, gere um frontend completo sob a chave de primeiro nível frontend={html,css,js}. "
+        "São três strings: fragmento do body, CSS responsivo e JS vanilla opcional (string vazia quando desnecessário). "
+        "O HTML substitui a página inicial inteira. Atenda à direção visual, composição e funcionalidades específicas pedidas. "
+        "Para um recurso novo, implemente o comportamento em JS com addEventListener, sem atributos onclick. "
+        "Para revisões preserve o frontend atual salvo no estado, exceto quando o visitante pedir uma nova direção. "
+        "Preços em centavos. window.shop tem brand, products visíveis e money(centavos). Para fotos use img data-photo='arco' etc. "
+        "Use <shop-products></shop-products> para catálogo real com compra, estilize shop-products article, img, h3, p e button com CSS. "
+        "Ou crie cards próprios com button data-shop-action='add' data-id='id-real'. Para abrir sacola use data-shop-action='cart'. "
+        "Para detalhes use data-shop-action='details' e data-id. Use IDs estáveis. A marca pode ser vinculada com data-brand. "
+        "Sem rede, CDN, bibliotecas, formulários externos ou pagamentos. Entregue código compacto e íntegro. "
+        "Para mudanças de regras e catálogo somente, omita frontend. "
         "Estado atual: " + json.dumps(shop, ensure_ascii=False)
     )
+    if design:
+        instruction += " O pedido requer obrigatoriamente frontend com HTML e CSS novos. Implemente a interação solicitada."
     raw = complete(
         [
             {"role": "system", "content": instruction},
             {"role": "user", "content": question},
         ],
-        1600,
+        5600 if design or "frontend" in shop else 3500,
     )
     raw = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", raw, flags=re.I)
     patch = json.loads(raw)
     if not isinstance(patch, dict):
         raise ValueError("Proposta inválida.")
+    if design and (not patch.get("frontend") or patch["frontend"] == shop.get("frontend")):
+        raise ValueError("O modelo não entregou uma nova vitrine.")
     changes = patch.get("changes", {})
     rows = patch.get("products", [])
     if (
@@ -164,6 +190,8 @@ def suggest(question, shop, complete):
         pid = row["id"]
         products[pid] = {**products.get(pid, {}), **row}
     proposed = {**shop, **changes, "products": list(products.values())}
+    if "frontend" in patch:
+        proposed["frontend"] = patch["frontend"]
     return {
         "config": validate_shop(proposed),
         "message": str(patch.get("message", "Proposta preparada."))[:350],

@@ -26,7 +26,7 @@ export async function request(route, body, auth) {
       method: body === undefined ? 'GET' : 'POST',
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(52000),
+      signal: AbortSignal.timeout(route === 'merchant-ai' ? 96000 : 52000),
       credentials: 'omit',
     })
   } catch {

@@ -284,7 +284,7 @@ def complete(msgs, max_tokens):
             "Content-Type": "application/json",
         },
     )
-    with urllib.request.urlopen(req, timeout=42) as resp:
+    with urllib.request.urlopen(req, timeout=85 if max_tokens > 1600 else 42) as resp:
         message = json.loads(resp.read(96000))["choices"][0]["message"]["content"]
     if not isinstance(message, str) or not message.strip():
         raise ValueError("empty answer")
@@ -319,7 +319,7 @@ def chat(visitor, net, payload, editing=False):
                 )
             recent = db.execute(
                 "SELECT 1 FROM turns WHERE visitor=? AND (started>? OR (answer IS NULL AND started>?))",
-                (scope, now - 3, now - 55),
+                (scope, now - 3, now - 100),
             ).fetchone()
             if recent or old:
                 raise Problem(
@@ -346,7 +346,7 @@ def chat(visitor, net, payload, editing=False):
         try:
             if editing:
                 result = {
-                    **merchant.suggest(q, cfg, complete),
+                    **merchant.suggest(q, cfg, complete, payload.get("design") is True),
                     "version": shop["version"],
                 }
                 answer = json.dumps(result, ensure_ascii=False)
@@ -355,7 +355,7 @@ def chat(visitor, net, payload, editing=False):
                     q,
                     snapshot["history"][-3:],
                     {
-                        "loja": {k: v for k, v in cfg.items() if k != "products"},
+                        "loja": {k: v for k, v in cfg.items() if k not in ("products", "frontend")},
                         "catalogo": [p for p in cfg["products"] if p["visible"]],
                         "estoque": snapshot["stock"],
                         "sacola": cart,
@@ -451,7 +451,7 @@ class Store(BaseHTTPRequestHandler):
             if self.headers.get_content_type() != "application/json":
                 raise Problem(415, "Envie JSON.")
             size = int(self.headers.get("Content-Length", 0))
-            if not 1 <= size <= 24576:
+            if not 1 <= size <= 131072:
                 raise Problem(413, "Solicitação muito grande ou vazia.")
             payload = json.loads(self.rfile.read(size))
             if not isinstance(payload, dict):
