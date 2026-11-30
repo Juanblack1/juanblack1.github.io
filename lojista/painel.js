@@ -1,6 +1,6 @@
 import { mountPageTool, mergeSelection } from '../loja/page-tools.js'
 import { request, visitorState, ink } from '../loja/client.js?v=studio4'
-import { renderFrontend, renderShopPage } from '../loja/frontend.js?v=flow4'
+import { renderFrontend, renderShopPage } from '../loja/frontend.js?v=kit3'
 import { priceTotals } from '../loja/pricing.js'
 const $ = (s) => document.querySelector(s)
 const escape = (s) =>

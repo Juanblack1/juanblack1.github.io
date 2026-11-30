@@ -1,7 +1,7 @@
 import { mergeSelection, mountPageTool } from './page-tools.js'
 import { read, save, request, visitorState, ink } from './client.js?v=studio4'
 import { priceTotals } from './pricing.js'
-import { renderFrontend, renderShopPage } from './frontend.js?v=flow4'
+import { renderFrontend, renderShopPage } from './frontend.js?v=kit3'
 const $ = (s) => document.querySelector(s)
 const money = (n) =>
   (n / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })

@@ -131,7 +131,8 @@ export function renderFrontend(
   frame.style.cssText =
     'display:block;width:100%;height:520px;border:0;background:white'
   // Viewport-sized sections need a stable frame height to avoid a resize feedback loop.
-  const fixedViewport = /[0-9.](?:[sld]?vh|vmin|vmax)\b/i.test(source.css)
+  const hasToolsBelow = page !== 'home' && config.pageFeatures?.some(tool => tool.page === page)
+  const fixedViewport = hasToolsBelow || /[0-9.](?:[sld]?vh|vmin|vmax)\b/i.test(source.css)
   if (fixedViewport)
     frame.style.height = preview ? 'min(620px, 80dvh)' : 'max(360px, 90dvh)'
   pendingFrames.get(root)?.abort()
