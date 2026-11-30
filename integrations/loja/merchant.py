@@ -80,7 +80,7 @@ def validate(key, value):
 
 
 def validate_shop(raw):
-    if not isinstance(raw, dict) or set(raw) - {"frontend"} != set(DEFAULT) | {"products"}:
+    if not isinstance(raw, dict) or set(raw) - {"frontend", "pages"} != set(DEFAULT) | {"products"}:
         raise ValueError("Configuração incompleta.")
     out = {k: validate(k, raw[k]) for k in DEFAULT}
     if "frontend" in raw:
@@ -91,6 +91,16 @@ def validate_shop(raw):
         ) or not page["html"].strip() or not page["css"].strip():
             raise ValueError("A vitrine precisa de HTML e CSS válidos.")
         out["frontend"] = page
+    if "pages" in raw:
+        pages = raw["pages"]
+        if not isinstance(pages, dict) or set(pages) - set(SLOTS):
+            raise ValueError("Página desconhecida.")
+        for key, page in pages.items():
+            if not isinstance(page, dict) or set(page) != {"html", "css"} or not all(
+                isinstance(v, str) and 0 < len(v) <= 18000 for v in page.values()
+            ) or not all(re.search(fr"<shop-{slot}\b", page["html"], re.I) for slot in SLOTS[key]):
+                raise ValueError("Estrutura incompleta na página " + key)
+        out["pages"] = pages
     if not (out["pickup"] or out["shipping"]):
         raise ValueError("Mantenha pelo menos uma forma de recebimento.")
     products = raw["products"]
@@ -159,6 +169,45 @@ def design_patch(document):
     }
 
 
+SLOTS = {
+    "product": ("name", "photo", "description", "price", "buy"),
+    "cart": ("lines", "totals", "continue"),
+    "checkout": ("coupon", "delivery", "payment", "totals", "confirm"),
+}
+
+
+def design_targets(question, full):
+    if full or re.search(r"(loja (inteira|toda|completa)|toda a loja|todas as (páginas|telas)|fluxo (inteiro|completo))", question, re.I):
+        return ["home", *SLOTS]
+    patterns = {"home": r"vitrine|inicial|home", "product": r"(?:página|tela|detalhe)s? (?:d[eo]s? )?produtos?|pdp",
+                "cart": r"sacola|carrinho", "checkout": r"checkout|finalização"}
+    return [k for k, pattern in patterns.items() if re.search(pattern, question, re.I)] or ["home"]
+
+
+def page_bundle(raw, targets):
+    base = design_patch(raw)
+    document = base["frontend"]
+    parts = {name.lower(): html.strip() for name, html in re.findall(
+        r"""<template\s+data-page\s*=\s*["'](home|product|cart|checkout)["']\s*>(.*?)</template\s*>""",
+        document["html"], re.I | re.S)}
+    if any(not parts.get(key) for key in targets):
+        raise ValueError("O modelo entregou uma loja incompleta.")
+    patch = {k: v for k, v in base.items() if k != "frontend"}
+    if "home" in targets:
+        patch["frontend"] = {**document, "html": parts["home"]}
+    patch["pages"] = {}
+    for key in targets:
+        if key == "home":
+            continue
+        html = parts[key]
+        for slot in SLOTS[key]:
+            if not re.search(fr"<shop-{slot}\b", html, re.I):
+                html += f"<shop-{slot}></shop-{slot}>"
+        patch["pages"][key] = {"html": html, "css": document["css"]}
+    patch["message"] = "Design pronto. Confira cada página na prévia antes de aplicar."
+    return patch
+
+
 def suggest(question, shop, complete, design=False):
     design_words = (
         r"front[ -]?end|redesenh|redesign|(?:totalmente|completamente) (?:diferente|nov[oa])|"
@@ -167,8 +216,9 @@ def suggest(question, shop, complete, design=False):
         r"menu lateral|navega[çc][ãa]o|editorial|brutalist|reestrutur"
     )
     operational = r"cupom|desconto|estoque|frete|retirada|entrega|pre[çc]o|produto|cat[áa]logo"
+    targets = design_targets(question, design)
     design = (
-        design or bool(re.search(design_words, question, re.I))
+        design or len(targets) > 1 or (targets != ["home"] and re.search(r"visual|estilo|tema|layout|cor|fundo|deixe|coluna|azul|escuro|claro", question, re.I)) or bool(re.search(design_words, question, re.I))
         or ("frontend" in shop and not re.search(operational, question, re.I))
     )
     instruction = (
@@ -209,18 +259,38 @@ def suggest(question, shop, complete, design=False):
             "inclua no body um script type='application/json' com changes e products usando as chaves do estado. "
             "Preços são centavos; não invente preços nos cards. Estado atual: " + json.dumps(shop, ensure_ascii=False)
         )
+    multiple = design and targets != ["home"]
+    if multiple:
+        instruction = (
+            "Desenhe as páginas solicitadas de uma loja real de homologação brasileira. Entregue um documento HTML "
+            "com head/style CSS compartilhado, body e um <template data-page='NOME'> por página pedida. "
+            "Nomes obrigatórios: " + ", ".join(targets) + ". Escreva layouts realmente distintos para cada função, "
+            "com a mesma direção de arte, tipografia, navegação e responsividade a partir de 320px. "
+            "Use HTML semântico e estilos específicos. Em home use <shop-products></shop-products> para o catálogo. "
+            "Nas demais páginas componha a estrutura em torno destes elementos obrigatórios preenchidos pelo sistema: "
+            "product: shop-photo, shop-name, shop-description, shop-price, shop-buy. "
+            "cart: shop-lines, shop-totals, shop-continue. checkout: shop-coupon, shop-delivery, shop-payment, "
+            "shop-totals, shop-confirm. Escreva sempre a tag de fechamento (ex.: <shop-price></shop-price>). "
+            "Estilize os componentes e seus filhos img, label, button, article, select, input, dl. "
+            "Não fixe produtos, valores ou totais. Cada página renderiza sozinha; não use templates aninhados nem "
+            "código JS nas páginas de compra. Para recursos pedidos na home use JS ao fim do body. "
+            "Não peça cartão, nome, endereço ou CPF. Os controles nativos fazem a compra de homologação. "
+            "Para navegar use button data-shop-action='home' ou 'cart'. Se alterar regras/catálogo inclua "
+            "script type='application/json' com changes/products ao fim do body. Limite a 4200 tokens e feche o documento. "
+            "Configuração atual: " + json.dumps(shop, ensure_ascii=False)
+        )
     raw = complete(
         [{"role": "system", "content": instruction}, {"role": "user", "content": question}],
-        6500 if design else 3500,
+        7200 if multiple else 6500 if design else 3500,
     )
     if design:
-        patch = design_patch(raw)
+        patch = page_bundle(raw, targets) if multiple else design_patch(raw)
     else:
         raw = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", raw, flags=re.I)
         patch = json.loads(raw)
     if not isinstance(patch, dict):
         raise ValueError("Proposta inválida.")
-    if design and (not patch.get("frontend") or patch["frontend"] == shop.get("frontend")):
+    if design and not patch.get("pages") and (not patch.get("frontend") or patch["frontend"] == shop.get("frontend")):
         raise ValueError("O modelo não entregou uma nova vitrine.")
     changes = patch.get("changes", {})
     rows = patch.get("products", [])
@@ -237,6 +307,8 @@ def suggest(question, shop, complete, design=False):
         pid = row["id"]
         products[pid] = {**products.get(pid, {}), **row}
     proposed = {**shop, **changes, "products": list(products.values())}
+    if patch.get("pages"):
+        proposed["pages"] = {**shop.get("pages", {}), **patch["pages"]}
     if "frontend" in patch:
         proposed["frontend"] = patch["frontend"]
     return {

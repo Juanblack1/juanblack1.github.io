@@ -1,5 +1,6 @@
 import { read, save, request, visitorState, ink } from './client.js?v=studio4'
-import { renderFrontend } from './frontend.js?v=studio6'
+import { priceTotals } from './pricing.js'
+import { renderFrontend, renderShopPage } from './frontend.js?v=flow1'
 const $ = (s) => document.querySelector(s)
 const money = (n) =>
   (n / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -57,7 +58,7 @@ async function connect() {
     invalidate()
   }
   if (snapshot.shop) applyShop(snapshot.shop)
-  paint()
+  showView()
 }
 function ensure() {
   if (!ready)
@@ -97,7 +98,22 @@ function change(id, step) {
       : 'Quantidade atualizada.',
   )
 }
+function designRoute() {
+  const hash = location.hash.slice(1)
+  if (
+    hash.startsWith('produto/') &&
+    settings.pages?.product &&
+    items[hash.slice('produto/'.length)]?.visible
+  )
+    return 'product'
+  if (hash === 'sacola' && settings.pages?.cart) return 'cart'
+  if (hash === 'checkout' && settings.pages?.checkout) return 'checkout'
+  return null
+}
 function view() {
+  if (designRoute()) return 'designed'
+  if (location.hash === '#checkout') return 'sacola'
+
   return ['sacola', 'pedidos'].includes(location.hash.slice(1))
     ? location.hash.slice(1)
     : 'vitrine'
@@ -140,13 +156,7 @@ function applyShop(shop) {
   generated.hidden = !cfg.frontend
   for (const section of $('#vitrine').children)
     if (section !== generated) section.hidden = !!cfg.frontend
-  if (cfg.frontend) renderFrontend(generated, cfg, (action, id) => {
-    if (action === 'add') change(id, 1)
-    if (action === 'details') showDetail(id)
-    if (action === 'cart') location.hash = 'sacola'
-    if (action === 'orders') location.hash = 'pedidos'
-    if (action === 'assistant') openChat()
-  })
+  if (cfg.frontend) renderFrontend(generated, cfg, shopAction)
   if (!shop.version) return
   document.title = cfg.brand + ' · Homologação'
   document.body.classList.add('custom-store')
@@ -192,6 +202,10 @@ function filterProducts() {
     b.setAttribute('aria-pressed', String(b.dataset.cat === category))
 }
 function showDetail(id) {
+  if (settings.pages?.product) {
+    location.hash = 'produto/' + id
+    return
+  }
   const p = items[id]
   $('#detail').innerHTML =
     `<button type="button" class="detail-x" aria-label="Fechar detalhes" data-close-detail>×</button><img class="detail-img" src="./imagens/${p.photo || id}.webp" alt="${safe(p.name)}"><div class="detail-text"><small>${safe(p.category)}</small><h2 id="detail-title">${safe(p.name)}</h2><p>${safe(p.description)}</p><div class="split"><strong>${money(p.price)}</strong><button class="dark" data-detail-add="${id}" ${(cart[id] || 0) >= available(id) ? 'disabled' : ''}>Adicionar à sacola</button></div><p class="note">${available(id)} disponíveis no seu estoque de teste.</p></div>`
@@ -202,15 +216,84 @@ function totals() {
     (n, l) => n + items[l.id].price * l.qty,
     0,
   )
-  const discount =
-    coupon && coupon === settings.coupon
-      ? Math.round((subtotal * settings.percent) / 100)
-      : 0
-  const shipping =
-    delivery === 'entrega' && subtotal > 0 && subtotal < settings.freeFrom
-      ? settings.freight
-      : 0
-  return { subtotal, discount, shipping, total: subtotal - discount + shipping }
+  return priceTotals(subtotal, settings, coupon, delivery)
+}
+function setOptions(options) {
+  if (!options || typeof options !== 'object' || pending) return
+  const next =
+    typeof options.coupon === 'string'
+      ? options.coupon.trim().toUpperCase().slice(0, 20)
+      : coupon
+  const method =
+    (options.delivery === 'entrega' && settings.shipping) ||
+    (options.delivery === 'retirada' && settings.pickup)
+      ? options.delivery
+      : delivery
+  const result = ['aprovar', 'recusar'].includes(options.payment)
+    ? options.payment
+    : payment
+  if (coupon !== next || delivery !== method || payment !== result) invalidate()
+  coupon = next
+  delivery = method
+  payment = result
+  save('coupon', coupon)
+  save('delivery', delivery)
+}
+function shopAction(action, id, options) {
+  if (action === 'details' && items[id]?.visible) return showDetail(id)
+  if (action === 'add' && items[id]?.visible) return change(id, 1)
+  if (action === 'minus' && items[id]?.visible) return change(id, -1)
+  if (action === 'assistant') return openChat()
+  const routes = {
+    cart: 'sacola',
+    home: 'vitrine',
+    orders: 'pedidos',
+    checkout: 'checkout',
+  }
+  if (Object.hasOwn(routes, action)) {
+    location.hash = routes[action]
+    return
+  }
+  if (designRoute() !== 'checkout' || pending) return
+  setOptions(options)
+  if (action === 'options') return paint()
+  if (action !== 'review' || !currentLines().length) return
+  if (coupon && coupon !== settings.coupon) {
+    announce('Cupom inválido. Confira o código ou remova o cupom.')
+    return
+  }
+  $('#review-items').textContent = currentLines()
+    .map((l) => l.qty + ' × ' + items[l.id].name)
+    .join(' · ')
+  $('#review-totals').innerHTML = costRows(totals())
+  $('#review-method').textContent =
+    (delivery === 'retirada' ? 'Retirada' : 'Entrega simulada') +
+    ' · ' +
+    (payment === 'aprovar' ? 'Simular aprovação' : 'Simular recusa')
+  $('#review-order').showModal()
+}
+function paintDesign() {
+  const page = designRoute()
+  const product =
+    page === 'product' ? location.hash.slice('#produto/'.length) : null
+  renderShopPage(
+    $('#purchase-page'),
+    settings,
+    page,
+    {
+      product,
+      canAdd: product && (cart[product] || 0) < available(product),
+      lines: currentLines().map((l) => ({ ...l, stock: available(l.id) })),
+      totals: totals(),
+      coupon,
+      delivery,
+      payment,
+      pickup: settings.pickup,
+      shipping: settings.shipping,
+      pending,
+    },
+    shopAction,
+  )
 }
 function costRows(t) {
   return `<div class="line-total"><span>Subtotal</span><span>${money(t.subtotal)}</span></div><div class="line-total"><span>Desconto</span><span>− ${money(t.discount)}</span></div><div class="line-total"><span>Frete</span><span>${t.shipping ? money(t.shipping) : 'Grátis'}</span></div><div class="line-total total"><b>Total</b><b>${money(t.total)}</b></div>`
@@ -256,7 +339,19 @@ function paint() {
   const ls = currentLines()
   $('#bag-count').textContent = ls.reduce((n, l) => n + l.qty, 0)
   filterProducts()
-  if (view() === 'sacola') basket()
+  if (view() === 'designed') paintDesign()
+  if (view() === 'sacola') {
+    basket()
+    if (settings.pages?.checkout && $('#checkout')) {
+      const go = document.createElement('button')
+      go.className = 'dark'
+      go.textContent = 'Ir para o checkout'
+      go.onclick = () => {
+        location.hash = 'checkout'
+      }
+      $('#checkout').replaceWith(go)
+    }
+  }
   if (view() === 'pedidos') orders()
   quota()
 }
@@ -340,8 +435,9 @@ async function submitOrder(e) {
     return
   }
   pending = true
-  $('#checkout button').disabled = true
-  $('#checkout button').textContent = 'Confirmando…'
+  const selected = $('#checkout button') || $('#confirm-reviewed')
+  selected.disabled = true
+  selected.textContent = 'Confirmando…'
   try {
     await ensure()
     if (!orderKey) {
@@ -375,7 +471,7 @@ async function submitOrder(e) {
     announce(err.message)
   } finally {
     pending = false
-    const submit = $('#checkout button')
+    const submit = selected
     if (submit) {
       submit.disabled = false
       submit.textContent = 'Confirmar pedido de teste'
@@ -452,7 +548,14 @@ document.addEventListener('change', (e) => {
     invalidate()
   }
 })
-window.addEventListener('hashchange', showView)
+$('#confirm-reviewed').onclick = (event) => {
+  $('#review-order').close()
+  submitOrder(event)
+}
+window.addEventListener('hashchange', () => {
+  if ($('#review-order').open) $('#review-order').close()
+  showView()
+})
 try {
   catalog = await (await fetch('./catalogo.json')).json()
   items = Object.fromEntries(catalog.map((p) => [p.id, p]))

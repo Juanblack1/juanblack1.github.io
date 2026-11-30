@@ -355,7 +355,7 @@ def chat(visitor, net, payload, editing=False):
                     q,
                     snapshot["history"][-3:],
                     {
-                        "loja": {k: v for k, v in cfg.items() if k not in ("products", "frontend")},
+                        "loja": {k: v for k, v in cfg.items() if k not in ("products", "frontend", "pages")},
                         "catalogo": [p for p in cfg["products"] if p["visible"]],
                         "estoque": snapshot["stock"],
                         "sacola": cart,
@@ -451,7 +451,7 @@ class Store(BaseHTTPRequestHandler):
             if self.headers.get_content_type() != "application/json":
                 raise Problem(415, "Envie JSON.")
             size = int(self.headers.get("Content-Length", 0))
-            if not 1 <= size <= 131072:
+            if not 1 <= size <= 262144:
                 raise Problem(413, "Solicitação muito grande ou vazia.")
             payload = json.loads(self.rfile.read(size))
             if not isinstance(payload, dict):

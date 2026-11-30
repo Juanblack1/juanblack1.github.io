@@ -448,3 +448,12 @@ small {
     font-size: 28px;
   }
 }
+
+#preview-picker:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .65rem 1rem;
+}
+#preview-page { width: auto; }

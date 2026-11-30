@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f8f6ef" />
     <title>Órbita Supply · Loja de homologação</title>
     <link rel="stylesheet" href="./loja.css?v=atelie-1" />
-    <script type="module" src="./loja.js?v=studio6"></script>
+    <script type="module" src="./loja.js?v=flow1"></script>
   </head>
   <body>
     <header class="bar">
@@ -60,6 +60,7 @@
         </div>
         <div id="products" class="grid"></div>
       </section>
+      <section id="designed" class="view" hidden><div id="purchase-page"></div></section>
       <section id="sacola" class="view inner" hidden>
         <p class="overline">COMPRA SIMULADA</p>
         <h1>Sua sacola<em>.</em></h1>
@@ -81,6 +82,15 @@
     <button id="float-ai" data-ask class="float-ai">
       <span aria-hidden="true">✦</span> Assistente IA
     </button>
+    <dialog id="review-order" aria-labelledby="review-title">
+      <form method="dialog" class="panel checkout">
+        <small>LOJA DE HOMOLOGAÇÃO</small><h2 id="review-title">Conferir pedido</h2>
+        <p id="review-items"></p><div id="review-totals"></div>
+        <p id="review-method"></p><p>Compra simulada, sem cobrança ou envio.</p>
+        <button type="button" class="dark" id="confirm-reviewed">Confirmar pedido de teste</button>
+        <button class="outline" value="back">Voltar ao checkout</button>
+      </form>
+    </dialog>
     <dialog id="assistant" aria-labelledby="chat-heading">
       <div class="chat">
         <header class="chat-head">

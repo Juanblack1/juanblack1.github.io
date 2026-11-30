@@ -124,6 +124,26 @@ class StoreTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 suggest("Redesenhe toda a vitrine", saved, lambda *_: '{"changes":{"brand":"Exemplo"}}')
 
+    def test_full_design_and_independent_checkout_revision(self):
+        from merchant import load, suggest
+        def document(pages):
+            sections = "".join(f'<template data-page="{k}"><h1>{title}</h1></template>' for k, title in pages.items())
+            return "<html><head><style>h1{color:navy}</style></head><body>" + sections + "</body></html>"
+        with closing(server.connect()) as db:
+            shop = load(db, self.visitor, server.CATALOG)["config"]
+        bundle = document({k:k for k in ("home","product","cart","checkout")})
+        shop = suggest("Redesenhe a loja inteira", shop, lambda *_: bundle)["config"]
+        self.assertEqual(set(shop["pages"]), {"product","cart","checkout"})
+        for key, slot in [("product","buy"),("cart","lines"),("checkout","confirm")]:
+            self.assertIn("<shop-" + slot + ">",shop["pages"][key]["html"])
+        revision = document({"checkout":"Novo checkout"})
+        updated = suggest("Mude o visual do checkout",shop,lambda *_:revision)["config"]
+        self.assertIn("Novo checkout",updated["pages"]["checkout"]["html"])
+        self.assertEqual(updated["pages"]["cart"],shop["pages"]["cart"])
+        self.assertEqual(updated["frontend"],shop["frontend"])
+        with self.assertRaises(ValueError):
+            suggest("Redesenhe toda a loja",shop,lambda *_:revision)
+
     def test_invalid_merchant_response_refunds_prompt(self):
         with (
             patch.object(

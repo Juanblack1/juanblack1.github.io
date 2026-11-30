@@ -1,5 +1,6 @@
 import { request, visitorState, ink } from '../loja/client.js?v=studio4'
-import { renderFrontend } from '../loja/frontend.js?v=studio6'
+import { renderFrontend, renderShopPage } from '../loja/frontend.js?v=flow1'
+import { priceTotals } from '../loja/pricing.js'
 const $ = (s) => document.querySelector(s)
 const escape = (s) =>
   String(s).replace(
@@ -253,7 +254,46 @@ function differences() {
   }
   if (JSON.stringify(before.frontend) !== JSON.stringify(draft.frontend))
     result.unshift('Nova estrutura, estilos e interações da vitrine')
+  for (const [key, name] of Object.entries({
+    product: 'Produto',
+    cart: 'Sacola',
+    checkout: 'Checkout',
+  }))
+    if (
+      JSON.stringify(before.pages?.[key]) !== JSON.stringify(draft.pages?.[key])
+    )
+      result.push(name + ' · novo design')
   return result
+}
+let previewProduct,
+  previewQty = 1,
+  previewOptions = {}
+$('#preview-page').onchange = () => preview()
+function previewAction(action, id, options) {
+  const picker = $('#preview-page')
+  if (action === 'options') {
+    previewOptions = options
+    preview()
+    return
+  }
+  if (action === 'add') {
+    previewProduct = id
+    previewQty++
+    notice('Produto adicionado à sacola de prévia.')
+  }
+  if (action === 'minus') previewQty = Math.max(0, previewQty - 1)
+  if (action === 'details') {
+    previewProduct = id
+    if (draft.pages?.product) picker.value = 'product'
+  }
+  if (
+    ['cart', 'checkout', 'home'].includes(action) &&
+    (action === 'home' || draft.pages?.[action])
+  )
+    picker.value = action
+  if (action === 'review')
+    notice('Abra a loja aplicada para confirmar uma compra de homologação.')
+  preview()
 }
 function preview() {
   const c = draft
@@ -264,20 +304,42 @@ function preview() {
     c.products[0]
   const src = (id) => '../loja/imagens/' + (images[id] ? id : 'arco') + '.webp'
   const root = $('#shop-preview')
-  if (c.frontend) {
-    renderFrontend(
+  const picker = $('#preview-page')
+  $('#preview-picker').hidden = !Object.keys(c.pages || {}).length
+  for (const option of picker.options)
+    option.disabled = option.value !== 'home' && !c.pages?.[option.value]
+  if (picker.selectedOptions[0]?.disabled) picker.value = 'home'
+  const page = picker.value
+  if (page !== 'home') {
+    const item =
+      c.products.find((x) => x.visible && x.id === previewProduct) || p
+    const qty = Math.min(previewQty, item.stock)
+    const delivery =
+      (previewOptions.delivery === 'entrega' && c.shipping) || !c.pickup
+        ? 'entrega'
+        : 'retirada'
+    const coupon = (previewOptions.coupon || '').trim().toUpperCase()
+    renderShopPage(
       root,
       c,
-      (action, id) => {
-        const product = c.products.find((p) => p.id === id)
-        notice(
-          product
-            ? product.name + ' · ação disponível na loja aplicada.'
-            : 'Abra a loja aplicada para testar este fluxo.',
-        )
+      page,
+      {
+        product: item.id,
+        canAdd: qty < item.stock,
+        lines: qty ? [{ id: item.id, qty, stock: item.stock }] : [],
+        coupon,
+        delivery,
+        payment: previewOptions.payment || 'aprovar',
+        pickup: c.pickup,
+        shipping: c.shipping,
+        totals: priceTotals(qty * item.price, c, coupon, delivery),
+        pending: false,
       },
+      previewAction,
       true,
     )
+  } else if (c.frontend) {
+    renderFrontend(root, c, previewAction, true)
   } else {
     root.innerHTML =
       '<div class="preview-brand"><strong>' +

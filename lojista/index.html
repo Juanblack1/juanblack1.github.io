@@ -4,15 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Ateliê do Lojista · VJHTECH</title>
-    <link rel="stylesheet" href="./painel.css" />
-    <script type="module" src="./painel.js?v=studio6"></script>
+    <link rel="stylesheet" href="./painel.css?v=flow1" />
+    <script type="module" src="./painel.js?v=flow1"></script>
   </head>
   <body>
     <header class="mast">
       <div class="identity">
         <b aria-hidden="true">a.</b><span>Ateliê do Lojista</span>
       </div>
-      <a href="../loja/?v=studio6" target="_blank" rel="noopener">Ver loja aplicada ↗</a>
+      <a href="../loja/?v=flow1" target="_blank" rel="noopener">Ver loja aplicada ↗</a>
     </header>
     <main>
       <div class="intro">
@@ -51,7 +51,7 @@
                 required
                 placeholder="Ex.: Mude o nome para Casa Solar, use tons de terracota e crie o cupom CASA15 com 15% de desconto."
               ></textarea>
-              <label style="display:flex;align-items:center;gap:.55rem;margin:.6rem 0"><input type="checkbox" id="design-mode" style="width:auto"> Criar um novo frontend completo</label>
+              <label style="display:flex;align-items:center;gap:.55rem;margin:.6rem 0"><input type="checkbox" id="design-mode" style="width:auto"> Redesenhar todas as páginas da loja</label>
               <div class="ask-foot">
                 <small id="quota">Consultando cota…</small
                 ><button class="primary" id="generate" disabled>
@@ -61,9 +61,9 @@
             </form>
             <div class="examples">
               <button
-                data-redesign data-example="Redesenhe toda a vitrine como uma revista de design chamada Casa Solar. Crie uma abertura editorial, um quiz interativo sobre meu espaço e um catálogo com os produtos da loja."
+                data-redesign data-example="Redesenhe toda a loja como uma revista de design chamada Casa Solar. Faça uma abertura editorial, uma ficha de produto com foto grande, uma sacola compacta e um checkout em duas colunas."
               >
-                Redesenhar a vitrine</button
+                Redesenhar a loja</button
               ><button
                 data-example="Crie o cupom BEMVINDO15 de 15%, cobre R$ 12 pelo frete e ofereça frete grátis a partir de R$ 180."
               >
@@ -91,9 +91,12 @@
         </section>
         <section class="preview">
           <header>
-            <strong>Prévia da vitrine</strong
+            <strong>Prévia da loja</strong
             ><small id="version">Carregando</small>
           </header>
+          <label id="preview-picker" hidden>Página da prévia
+            <select id="preview-page"><option value="home">Página inicial</option><option value="product">Produto</option><option value="cart">Sacola</option><option value="checkout">Checkout</option></select>
+          </label>
           <div id="shop-preview"></div>
         </section>
       </div>
