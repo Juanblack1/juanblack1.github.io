@@ -465,7 +465,7 @@ $('#ask').onsubmit = (e) => {
       },
       token,
     )
-    const deadline = Date.now() + 180000
+    const deadline = Date.now() + 230000
     while (r.pending) {
       if (Date.now() >= deadline)
         throw Error(

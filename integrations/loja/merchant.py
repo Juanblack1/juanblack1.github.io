@@ -284,15 +284,27 @@ def suggest(question, shop, complete, design=False):
             "script type='application/json' com changes/products ao fim do body. Seja conciso: mire 1600 a 2200 tokens no total. Reutilize o CSS entre páginas. Feche o documento. "
             "Configuração atual: " + json.dumps(shop, ensure_ascii=False)
         )
-    raw = complete(
-        [{"role": "system", "content": instruction}, {"role": "user", "content": question}],
-        7200 if multiple else 6500 if design else 3500,
-    )
-    if design:
-        patch = page_bundle(raw, targets) if multiple else design_patch(raw)
+    messages = [{"role": "system", "content": instruction}, {"role": "user", "content": question}]
+    if multiple:
+        # Long designs occasionally arrive truncated. Regenerate in the same metered turn.
+        for attempt in range(2):
+            try:
+                patch = page_bundle(complete(messages, 6500), targets)
+                break
+            except (ValueError, TimeoutError) as exc:
+                if attempt:
+                    raise
+                print("Retrying incomplete shop design:", type(exc).__name__, flush=True)
+                messages = [*messages, {"role":"system","content":
+                    "Entregue um HTML conciso com todos os templates solicitados e as tags de fechamento. "
+                    "Omita JSON de configuração quando o pedido for apenas visual."}]
     else:
-        raw = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", raw, flags=re.I)
-        patch = json.loads(raw)
+        raw = complete(messages, 6500 if design else 3500)
+        if design:
+            patch = design_patch(raw)
+        else:
+            raw = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", raw, flags=re.I)
+            patch = json.loads(raw)
     if not isinstance(patch, dict):
         raise ValueError("Proposta inválida.")
     if design and not patch.get("pages") and (not patch.get("frontend") or patch["frontend"] == shop.get("frontend")):

@@ -288,8 +288,11 @@ def complete(msgs, max_tokens):
             "Content-Type": "application/json",
         },
     )
-    with urllib.request.urlopen(req, timeout=155 if max_tokens >= 6500 else 85 if max_tokens > 1600 else 42) as resp:
-        message = json.loads(resp.read(96000))["choices"][0]["message"]["content"]
+    with urllib.request.urlopen(req, timeout=100 if max_tokens >= 6500 else 85 if max_tokens > 1600 else 42) as resp:
+        content = resp.read(2 * 1024 * 1024 + 1)
+        if len(content) > 2 * 1024 * 1024:
+            raise ValueError("Resposta do provedor excedeu o tamanho máximo.")
+        message = json.loads(content)["choices"][0]["message"]["content"]
     if not isinstance(message, str) or not message.strip():
         raise ValueError("empty answer")
     return message.strip()[: max_tokens * 9]
@@ -323,7 +326,7 @@ def chat(visitor, net, payload, editing=False):
                 )
             recent = db.execute(
                 "SELECT 1 FROM turns WHERE visitor=? AND (started>? OR (answer IS NULL AND started>?))",
-                (scope, now - 3, now - 175),
+                (scope, now - 3, now - 225),
             ).fetchone()
             if recent or old:
                 raise Problem(
@@ -405,7 +408,7 @@ def design_job(visitor, net, payload, start):
     with DESIGN_LOCK:
         now = time.monotonic()
         for old, (begun, future) in list(DESIGN_JOBS.items()):
-            if future.done() and now - begun > 210:
+            if future.done() and now - begun > 270:
                 del DESIGN_JOBS[old]
         job = DESIGN_JOBS.get(key)
         if job is None and start:
