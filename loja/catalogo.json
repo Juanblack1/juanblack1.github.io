@@ -1,0 +1,50 @@
+[
+  {
+    "id": "arco",
+    "name": "Arco One",
+    "category": "Áudio",
+    "price": 24990,
+    "stock": 5,
+    "description": "Fone sem fio com almofadas macias, microfone e autonomia de 28 horas."
+  },
+  {
+    "id": "tecla",
+    "name": "Tecla 68",
+    "category": "Mesa",
+    "price": 31900,
+    "stock": 3,
+    "description": "Teclado mecânico compacto de 68 teclas, conexão USB-C e switches táteis."
+  },
+  {
+    "id": "pulso",
+    "name": "Pulso Mini",
+    "category": "Áudio",
+    "price": 12990,
+    "stock": 6,
+    "description": "Caixa de som Bluetooth portátil de 8 W, com até 9 horas de bateria."
+  },
+  {
+    "id": "lua",
+    "name": "Lua Mesa",
+    "category": "Mesa",
+    "price": 18900,
+    "stock": 4,
+    "description": "Luminária recarregável com três níveis de luz quente e controle por toque."
+  },
+  {
+    "id": "eixo",
+    "name": "Eixo Air",
+    "category": "Mesa",
+    "price": 8990,
+    "stock": 8,
+    "description": "Mouse sem fio silencioso com sensor de 1.600 DPI e receptor USB."
+  },
+  {
+    "id": "estojo",
+    "name": "Estojo Índigo",
+    "category": "Acessórios",
+    "price": 6900,
+    "stock": 7,
+    "description": "Organizador de viagem com zíper e divisórias para cabos e adaptadores."
+  }
+]

@@ -1,0 +1,77 @@
+import tempfile
+import unittest
+import uuid
+from contextlib import closing
+from pathlib import Path
+from unittest.mock import patch
+
+import server
+
+
+class StoreTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        server.DB = str(Path(self.temp.name) / "test.sqlite")
+        server.SALT = server.init()
+        self.visitor = "teste"
+        self.net = "ip:teste"
+
+    def ask(self):
+        return server.chat(
+            self.visitor,
+            self.net,
+            {"requestId": str(uuid.uuid4()), "question": "Qual é o preço?", "cart": []},
+        )
+
+    def test_daily_limit_and_reset(self):
+        with patch.object(server, "ask_model", return_value="R$ 89,90"):
+            for i in range(12):
+                with patch("server.time.time", return_value=86400 * 100 + i * 4):
+                    self.assertEqual(self.ask()["quota"]["remaining"], 11 - i)
+            with patch("server.time.time", return_value=86400 * 100 + 60):
+                with self.assertRaises(server.Problem) as problem:
+                    self.ask()
+                self.assertEqual(problem.exception.status, 429)
+            with patch("server.time.time", return_value=86400 * 101):
+                self.assertEqual(self.ask()["quota"]["remaining"], 11)
+
+    def test_network_limit_survives_new_visitor(self):
+        with closing(server.connect()) as db, db:
+            server.bump(db, int(server.time.time()) // 86400, self.net, 96)
+        with self.assertRaises(server.Problem) as p:
+            self.ask()
+        self.assertEqual(p.exception.status, 429)
+
+    def test_failure_restores_limit(self):
+        with (
+            patch.object(server, "ask_model", side_effect=TimeoutError),
+            self.assertRaises(server.Problem),
+        ):
+            self.ask()
+        with closing(server.connect()) as db:
+            self.assertEqual(server.budget(db, self.visitor, self.net)["remaining"], 12)
+
+    def test_checkout_is_idempotent_and_stock_is_private(self):
+        pay = {
+            "requestId": str(uuid.uuid4()),
+            "cart": [{"id": "eixo", "qty": 2}],
+            "coupon": "ORBITA10",
+            "delivery": "entrega",
+            "payment": "aprovar",
+        }
+        with closing(server.connect()) as db, db:
+            o = server.checkout(db, self.visitor, pay)
+            self.assertEqual(o["total"], 17672)
+            self.assertEqual(server.checkout(db, self.visitor, pay)["id"], o["id"])
+            self.assertEqual(len(server.records(db, self.visitor)), 1)
+            self.assertEqual(server.stock(server.records(db, self.visitor))["eixo"], 6)
+            self.assertEqual(server.stock(server.records(db, "outro"))["eixo"], 8)
+            with self.assertRaises(server.Problem):
+                server.update_order(db, "outro", {"id": o["id"], "action": "cancelar"})
+            server.update_order(db, self.visitor, {"id": o["id"], "action": "cancelar"})
+            self.assertEqual(server.stock(server.records(db, self.visitor))["eixo"], 8)
+
+
+if __name__ == "__main__":
+    unittest.main()

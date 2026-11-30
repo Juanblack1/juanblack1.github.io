@@ -12,9 +12,16 @@ export default defineConfig({
   },
   webServer: process.env.PORTFOLIO_URL
     ? undefined
-    : {
-        command: 'python -m http.server 4178 --bind 127.0.0.1',
-        url: local,
-        reuseExistingServer: !process.env.CI,
-      },
+    : [
+        {
+          command: 'python -m http.server 4178 --bind 127.0.0.1',
+          url: local,
+          reuseExistingServer: !process.env.CI,
+        },
+        {
+          command: 'python integrations/loja/local.py',
+          url: 'http://127.0.0.1:4179/portfolio/loja-lab/health',
+          reuseExistingServer: !process.env.CI,
+        },
+      ],
 })

@@ -4,6 +4,8 @@
 
 Portfólio em português com um catálogo pesquisável, quatro ferramentas autorais e demonstrações dos dez repositórios públicos com software identificados em 30 de novembro de 2026. Na mesma data, [Juanblack1](https://github.com/Juanblack1/Juanblack1) era a apresentação profissional e [Projetos](https://github.com/Juanblack1/Projetos) estava vazio.
 
+A [Órbita Supply](https://juanblack1.github.io/#projeto/orbita-supply) integra uma loja fictícia com o assistente de compras da VJHTECH. A cota da IA, o estoque e os pedidos simulados são validados no servidor. [Código e execução da loja](integrations/loja/README.md).
+
 ## Executar em casa
 
 Na pasta que contém `index.html`, execute `python -m http.server 4178` ou `py -m http.server 4178` no Windows. Abra [o endereço local](http://localhost:4178). O site utiliza módulos JavaScript nativos. Os arquivos não precisam de compilação. Abrir o HTML diretamente por `file://` impede o carregamento de módulos em navegadores modernos.

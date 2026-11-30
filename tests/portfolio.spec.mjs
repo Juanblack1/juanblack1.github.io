@@ -49,11 +49,11 @@ test('a tabela dos maiores valores de caixa continua utilizável no celular', as
   ).toBeLessThanOrEqual(1)
 })
 
-test('os dez projetos aparecem na busca e as quatro ferramentas têm endereços próprios', async ({
+test('os onze projetos aparecem na busca e as quatro ferramentas têm endereços próprios', async ({
   page,
 }) => {
   await page.goto('/')
-  await expect(page.locator('.project-card')).toHaveCount(10)
+  await expect(page.locator('.project-card')).toHaveCount(11)
   await page.getByRole('searchbox').fill('PoKéMon')
   await expect(page.locator('.project-card')).toHaveCount(1)
   await expect(page.locator('.project-card')).toHaveAttribute(

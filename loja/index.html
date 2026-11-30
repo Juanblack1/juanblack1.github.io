@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f8f6ef" />
+    <title>Órbita Supply · Loja de homologação</title>
+    <link rel="stylesheet" href="./loja.css" />
+    <script type="module" src="./loja.js"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="wrap bar-in">
+        <a class="brand" href="#vitrine"
+          ><span class="orb" aria-hidden="true">◍</span> Órbita
+          <em>Supply</em></a
+        >
+        <nav aria-label="Loja">
+          <a href="#vitrine">Vitrine</a><a href="#pedidos">Pedidos</a
+          ><a class="bag-link" href="#sacola">Sacola <b id="bag-count">0</b></a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="notice" role="status"></div>
+      <section id="vitrine" class="view">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="overline"><span></span> LOJA DE HOMOLOGAÇÃO</p>
+            <h1>Seu espaço,<br /><em>no seu ritmo.</em></h1>
+            <p>
+              Áudio e acessórios para montar sua mesa. Compare com a IA da
+              VJHTECH e experimente uma compra simulada.
+            </p>
+            <button class="dark" data-ask>
+              <span aria-hidden="true">✦</span> Perguntar à IA
+            </button>
+          </div>
+          <div class="hero-photo">
+            <img
+              src="./imagens/arco.webp"
+              alt="Fone Arco One verde com almofadas caramelo"
+              fetchpriority="high"
+            /><span>Arco One <small>ÁUDIO SEM FIO</small></span>
+          </div>
+        </div>
+        <div class="collection">
+          <h2>Coleção <em>essencial.</em></h2>
+          <span id="item-count"></span>
+        </div>
+        <div class="toolbar">
+          <div id="filters" role="group" aria-label="Categorias"></div>
+          <input
+            type="search"
+            id="search"
+            aria-label="Buscar produto"
+            placeholder="Buscar produto"
+          />
+        </div>
+        <div id="products" class="grid"></div>
+      </section>
+      <section id="sacola" class="view inner" hidden>
+        <p class="overline">COMPRA SIMULADA</p>
+        <h1>Sua sacola<em>.</em></h1>
+        <div id="basket"></div>
+      </section>
+      <section id="pedidos" class="view inner" hidden>
+        <p class="overline">HOMOLOGAÇÃO</p>
+        <h1>Seus pedidos<em>.</em></h1>
+        <div id="orders"></div>
+      </section>
+      <footer>
+        <span>Órbita Supply · VJHTECH</span
+        ><span>Ambiente de teste · sem cobranças e sem envio real</span>
+      </footer>
+    </main>
+    <button id="float-ai" data-ask class="float-ai">
+      <span aria-hidden="true">✦</span> Assistente IA
+    </button>
+    <dialog id="assistant" aria-labelledby="chat-heading">
+      <div class="chat">
+        <header class="chat-head">
+          <span class="ai-mark" aria-hidden="true">✦</span>
+          <div>
+            <small>VJHTECH</small>
+            <h2 id="chat-heading">Assistente da loja</h2>
+          </div>
+          <button type="button" id="close-ai" aria-label="Fechar assistente">
+            ×
+          </button>
+        </header>
+        <div class="chat-main" id="chat-main">
+          <p class="intro">
+            Posso comparar produtos, conferir sua sacola e ajudar a testar um
+            pedido. Evite incluir dados pessoais.
+          </p>
+          <div id="suggestions">
+            <button>O que compro com R$ 150?</button
+            ><button>Como testo uma compra recusada?</button
+            ><button>Calcule o frete da minha sacola.</button>
+          </div>
+          <div id="messages" aria-live="polite"></div>
+        </div>
+        <form id="ask-form">
+          <label for="prompt"
+            >Sua pergunta <small>(até 600 caracteres)</small></label
+          ><textarea
+            id="prompt"
+            maxlength="600"
+            required
+            rows="2"
+            placeholder="Pergunte sobre a loja…"
+          ></textarea>
+          <div class="send-row">
+            <small id="quota" role="status">Consultando cota…</small
+            ><button class="dark" id="send">Enviar</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+    <dialog id="product-detail" aria-labelledby="detail-title">
+      <div id="detail"></div>
+    </dialog>
+    <noscript>Ative o JavaScript para usar a loja de homologação.</noscript>
+  </body>
+</html>

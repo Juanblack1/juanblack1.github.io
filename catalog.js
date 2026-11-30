@@ -1,6 +1,18 @@
 export const profile = 'https://github.com/Juanblack1/'
 export const projects = [
   {
+    id: 'orbita-supply',
+    name: 'Órbita Supply',
+    group: 'IA e automação',
+    tech: 'IA VJHTECH · Python · SQLite',
+    desc: 'Compare seis produtos com a IA da VJHTECH, teste cupons e acompanhe uma compra simulada sem criar conta.',
+    embed: './loja/',
+    source: 'loja',
+    image: 'orbita-supply',
+    color: '#e4e8d7',
+    mode: 'Loja de homologação · acesso livre',
+  },
+  {
     id: 'projectchat',
     name: 'ProjectChat',
     group: 'Aplicações',
