@@ -135,11 +135,42 @@ def save(db, visitor, version, config):
     return {"version": version + 1, "config": clean}
 
 
-def suggest(question, shop, complete, design=False):
-    design = design or bool(re.search(
-        r"front[ -]?end|redesenh|redesign|totalmente diferente|calculadora|quiz|interativ|carrossel|nova se[çc][ãa]o", question, re.I
-    ))
+def design_patch(document):
+    """Keep HTML, CSS and JavaScript as source, without nesting them in JSON."""
+    styles = re.findall(r"<style\b[^>]*>(.*?)</style\s*>", document, re.I | re.S)
+    body = re.search(r"<body\b[^>]*>(.*?)</body\s*>", document, re.I | re.S)
+    if not styles or not body:
+        raise ValueError("A página gerada está incompleta.")
+    changes = {}
+    scripts = []
+    def extract(match):
+        if "application/json" in match[1].lower():
+            changes.update(json.loads(match[2]))
+        else:
+            scripts.append(match[2])
+        return ""
+    html = re.sub(r"<script\b([^>]*)>(.*?)</script\s*>", extract, body[1], flags=re.I | re.S)
+    html = re.sub(r"<style\b[^>]*>.*?</style\s*>", "", html, flags=re.I | re.S)
+    return {
+        "changes": changes.get("changes", {}),
+        "products": changes.get("products", []),
+        "message": "Nova vitrine pronta. Experimente as interações na prévia antes de aplicar.",
+        "frontend": {"html": html.strip(), "css": "\n".join(styles), "js": "\n".join(scripts)},
+    }
 
+
+def suggest(question, shop, complete, design=False):
+    design_words = (
+        r"front[ -]?end|redesenh|redesign|(?:totalmente|completamente) (?:diferente|nov[oa])|"
+        r"calculadora|quiz|interativ|carrossel|landing page|hotsite|anima[çc]|"
+        r"jogo|simulador|comparador|accordion|acorde[ãa]o|p[áa]gina|nova se[çc][ãa]o|"
+        r"menu lateral|navega[çc][ãa]o|editorial|brutalist|reestrutur"
+    )
+    operational = r"cupom|desconto|estoque|frete|retirada|entrega|pre[çc]o|produto|cat[áa]logo"
+    design = (
+        design or bool(re.search(design_words, question, re.I))
+        or ("frontend" in shop and not re.search(operational, question, re.I))
+    )
     instruction = (
         "Você configura a loja de homologação de um lojista brasileiro. Entenda a instrução e devolva somente JSON "
         'no formato {"changes":{campos da loja alterados},"products":[{id e campos alterados}],"message":"resumo curto em pt-BR"}. '
@@ -161,16 +192,32 @@ def suggest(question, shop, complete, design=False):
         "Estado atual: " + json.dumps(shop, ensure_ascii=False)
     )
     if design:
-        instruction += " O pedido requer obrigatoriamente frontend com HTML e CSS novos. Implemente a interação solicitada."
+        instruction = (
+            "Crie a página inicial inteira de uma loja brasileira de homologação conforme o pedido. "
+            "Retorne somente um documento HTML completo e compacto, com CSS em <head><style> e "
+            "JS vanilla no final do <body><script>. Feche todas as tags, inclusive </body></html>. "
+            "Limite o documento a cerca de 3200 tokens. Não envolva o HTML em JSON. "
+            "Implemente a composição, a identidade e as interações pedidas. Use addEventListener. "
+            "Responsivo de 320 px a desktop, textos legíveis. Sem rede, bibliotecas, imagens externas ou chamadas de API. "
+            "O runtime preenche <shop-products></shop-products> com os produtos reais e botões de sacola. "
+            "Estilize shop-products article, img, h3, p e button. Para cards próprios use data-shop-action='add' "
+            "ou 'details' e data-id do produto; para a sacola use button data-shop-action='cart'. "
+            "img data-photo='arco' (ou outra photo do catálogo) carrega a foto real. "
+            "window.shop expõe brand, products e money(centavos). Vincule o nome da loja com data-brand quando adequado. "
+            "Trate o HTML anterior como conteúdo da loja. Se houver uma página anterior e for solicitada edição, "
+            "preserve o que não foi pedido. Quando também forem solicitadas alterações de configuração/catalogo, "
+            "inclua no body um script type='application/json' com changes e products usando as chaves do estado. "
+            "Preços são centavos; não invente preços nos cards. Estado atual: " + json.dumps(shop, ensure_ascii=False)
+        )
     raw = complete(
-        [
-            {"role": "system", "content": instruction},
-            {"role": "user", "content": question},
-        ],
-        5600 if design or "frontend" in shop else 3500,
+        [{"role": "system", "content": instruction}, {"role": "user", "content": question}],
+        6500 if design else 3500,
     )
-    raw = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", raw, flags=re.I)
-    patch = json.loads(raw)
+    if design:
+        patch = design_patch(raw)
+    else:
+        raw = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", raw, flags=re.I)
+        patch = json.loads(raw)
     if not isinstance(patch, dict):
         raise ValueError("Proposta inválida.")
     if design and (not patch.get("frontend") or patch["frontend"] == shop.get("frontend")):

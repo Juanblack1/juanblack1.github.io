@@ -1,5 +1,5 @@
 import { read, save, request, visitorState, ink } from './client.js?v=studio4'
-import { renderFrontend } from './frontend.js'
+import { renderFrontend } from './frontend.js?v=studio6'
 const $ = (s) => document.querySelector(s)
 const money = (n) =>
   (n / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })

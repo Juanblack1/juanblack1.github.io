@@ -101,6 +101,29 @@ class StoreTests(unittest.TestCase):
                 "Órbita Supply",
             )
 
+    def test_generated_frontend_survives_apply_and_operational_edits(self):
+        from merchant import load, save, suggest
+
+        page = """<!doctype html><head><style>.grid{display:grid}</style></head>
+        <body><button id="quiz">Quiz</button><shop-products></shop-products>
+        <script>document.querySelector('#quiz').addEventListener('click', () => {});</script>
+        </body></html>"""
+        with closing(server.connect()) as db, db:
+            initial = load(db, self.visitor, server.CATALOG)["config"]
+            generated = suggest("Quero um frontend totalmente diferente", initial, lambda *_: page)["config"]
+            self.assertIn("addEventListener", generated["frontend"]["js"])
+            self.assertNotIn("<script", generated["frontend"]["html"])
+            self.assertIn("<shop-products>", generated["frontend"]["html"])
+            save(db, self.visitor, 0, generated)
+            saved = load(db, self.visitor, server.CATALOG)["config"]
+            self.assertEqual(saved, generated)
+            self.assertNotIn("frontend", load(db, "outro", server.CATALOG)["config"])
+            rule = suggest("Mude o frete", saved, lambda *_: '{"changes":{"freight":790}}')["config"]
+            self.assertEqual(rule["frontend"], saved["frontend"])
+            self.assertEqual(rule["freight"], 790)
+            with self.assertRaises(ValueError):
+                suggest("Redesenhe toda a vitrine", saved, lambda *_: '{"changes":{"brand":"Exemplo"}}')
+
     def test_invalid_merchant_response_refunds_prompt(self):
         with (
             patch.object(

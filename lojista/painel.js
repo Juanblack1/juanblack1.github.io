@@ -1,5 +1,5 @@
 import { request, visitorState, ink } from '../loja/client.js?v=studio4'
-import { renderFrontend } from '../loja/frontend.js'
+import { renderFrontend } from '../loja/frontend.js?v=studio6'
 const $ = (s) => document.querySelector(s)
 const escape = (s) =>
   String(s).replace(
@@ -251,7 +251,8 @@ function differences() {
                   : p[k]),
           )
   }
-  if (JSON.stringify(before.frontend) !== JSON.stringify(draft.frontend)) result.unshift('Nova estrutura, estilos e interações da vitrine')
+  if (JSON.stringify(before.frontend) !== JSON.stringify(draft.frontend))
+    result.unshift('Nova estrutura, estilos e interações da vitrine')
   return result
 }
 function preview() {
@@ -264,54 +265,63 @@ function preview() {
   const src = (id) => '../loja/imagens/' + (images[id] ? id : 'arco') + '.webp'
   const root = $('#shop-preview')
   if (c.frontend) {
-    renderFrontend(root, c, (action, id) => {
-      const product = c.products.find(p => p.id === id)
-      notice(product ? product.name + ' · ação disponível na loja aplicada.' : 'Abra a loja aplicada para testar este fluxo.')
-    }, true)
+    renderFrontend(
+      root,
+      c,
+      (action, id) => {
+        const product = c.products.find((p) => p.id === id)
+        notice(
+          product
+            ? product.name + ' · ação disponível na loja aplicada.'
+            : 'Abra a loja aplicada para testar este fluxo.',
+        )
+      },
+      true,
+    )
   } else {
-  root.innerHTML =
-    '<div class="preview-brand"><strong>' +
-    escape(c.brand) +
-    '</strong><small>Sacola</small></div><div class="preview-hero"><div class="preview-copy"><h2>' +
-    escape(c.headline) +
-    '</h2><p>' +
-    escape(c.description) +
-    '</p><span class="preview-cta">Perguntar à IA</span></div><img src="' +
-    src(p.photo) +
-    '" alt="' +
-    escape(p.name) +
-    '"></div><div class="preview-list ' +
-    (c.layout === 'lista' ? 'list' : '') +
-    '">' +
-    c.products
-      .filter((p) => p.visible)
-      .slice(0, 6)
-      .map(
-        (p) =>
-          '<article><img src="' +
-          src(p.photo) +
-          '" alt=""><div><strong>' +
-          escape(p.name) +
-          '</strong><small>' +
-          money(p.price) +
-          '</small></div></article>',
-      )
-      .join('') +
-    '</div><div class="preview-rule">' +
-    (c.shipping
-      ? 'Frete ' +
-        money(c.freight) +
-        ' · grátis a partir de ' +
-        money(c.freeFrom)
-      : 'Retirada na loja') +
-    (c.coupon ? ' · ' + escape(c.coupon) + ' −' + c.percent + '%' : '') +
-    '</div>'
-  const hero = root.querySelector('.preview-hero'),
-    cta = root.querySelector('.preview-cta')
-  hero.style.background = c.background
-  hero.style.color = ink(c.background)
-  cta.style.background = c.accent
-  cta.style.color = ink(c.accent)
+    root.innerHTML =
+      '<div class="preview-brand"><strong>' +
+      escape(c.brand) +
+      '</strong><small>Sacola</small></div><div class="preview-hero"><div class="preview-copy"><h2>' +
+      escape(c.headline) +
+      '</h2><p>' +
+      escape(c.description) +
+      '</p><span class="preview-cta">Perguntar à IA</span></div><img src="' +
+      src(p.photo) +
+      '" alt="' +
+      escape(p.name) +
+      '"></div><div class="preview-list ' +
+      (c.layout === 'lista' ? 'list' : '') +
+      '">' +
+      c.products
+        .filter((p) => p.visible)
+        .slice(0, 6)
+        .map(
+          (p) =>
+            '<article><img src="' +
+            src(p.photo) +
+            '" alt=""><div><strong>' +
+            escape(p.name) +
+            '</strong><small>' +
+            money(p.price) +
+            '</small></div></article>',
+        )
+        .join('') +
+      '</div><div class="preview-rule">' +
+      (c.shipping
+        ? 'Frete ' +
+          money(c.freight) +
+          ' · grátis a partir de ' +
+          money(c.freeFrom)
+        : 'Retirada na loja') +
+      (c.coupon ? ' · ' + escape(c.coupon) + ' −' + c.percent + '%' : '') +
+      '</div>'
+    const hero = root.querySelector('.preview-hero'),
+      cta = root.querySelector('.preview-cta')
+    hero.style.background = c.background
+    hero.style.color = ink(c.background)
+    cta.style.background = c.accent
+    cta.style.color = ink(c.accent)
   }
   const changes = differences()
   $('#changes').hidden = !changes.length
@@ -372,7 +382,13 @@ $('#ask').onsubmit = (e) => {
   if (question.length < 2) return
   perform(async () => {
     notice('Preparando sua proposta com a IA da VJHTECH…')
-    const signature = JSON.stringify([token, saved.version, question, draft, $('#design-mode').checked])
+    const signature = JSON.stringify([
+      token,
+      saved.version,
+      question,
+      draft,
+      $('#design-mode').checked,
+    ])
     if (retryProposal?.signature !== signature)
       retryProposal = { signature, id: crypto.randomUUID() }
     const r = await request(
