@@ -1,0 +1,8 @@
+.vjh-page-tool{box-sizing:border-box;font:inherit;color:inherit;background:var(--store-surface,#fff);border:1px solid #b8b9b2;border-radius:12px;padding:clamp(1rem,3vw,2rem);margin:1.5rem auto;max-width:60rem}
+.vjh-page-tool h2{font:600 clamp(1.35rem,3vw,2rem)/1.2 inherit;margin:0 0 1rem;font-size:1.55rem;font-weight:650}
+.vjh-page-tool fieldset{min-width:0;border:0;padding:0;margin:1rem 0}.vjh-page-tool legend{font-weight:600;margin-bottom:.65rem}
+.vjh-page-tool label{display:flex;align-items:center;gap:.6rem;min-width:0;overflow-wrap:anywhere}.vjh-page-tool input[type=checkbox]{width:1.15rem;height:1.15rem;flex:none}
+.vjh-kit-row{display:grid;grid-template-columns:minmax(0,1fr) auto 4rem;gap:.6rem;align-items:center;border-bottom:1px solid #ddddda;padding:.65rem 0}
+.vjh-kit-row input[type=number]{width:100%;min-width:0;border:1px solid #999;border-radius:6px;padding:.35rem;color:inherit;background:transparent}
+.vjh-page-tool button{background:#243a31;color:white;border:0;border-radius:8px;padding:.7rem 1.1rem;font:inherit;cursor:pointer;margin-top:.65rem}.vjh-page-tool button:disabled{opacity:.55;cursor:default}
+.vjh-page-tool [role=status]:empty{display:none}.vjh-page-tool [role=status]{margin-top:.65rem}

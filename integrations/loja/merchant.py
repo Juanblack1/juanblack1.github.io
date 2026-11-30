@@ -79,10 +79,35 @@ def validate(key, value):
     return value
 
 
+def validate_feature(feature):
+    def short(value, limit):
+        return isinstance(value, str) and 0 < len(value.strip()) <= limit and not re.search(r"[<>]",value)
+    if not isinstance(feature,dict) or set(feature) != {"page","title","blocks"} or feature["page"] not in ("product","cart","checkout") or not short(feature["title"],100):
+        raise ValueError("Ferramenta de página inválida.")
+    blocks = feature["blocks"]
+    if not isinstance(blocks,list) or not 1 <= len(blocks) <= 8:
+        raise ValueError("Blocos de ferramenta inválidos.")
+    for b in blocks:
+        if not isinstance(b,dict) or set(b)-{"type","label","items"} or b.get("type") not in ("note","checklist","catalog","total","add") or not short(b.get("label"),180):
+            raise ValueError("Bloco de ferramenta inválido.")
+        if b["type"]=="checklist" and (not isinstance(b.get("items"),list) or not 1<=len(b["items"])<=8 or not all(short(x,100) for x in b["items"])):
+            raise ValueError("Checklist inválido.")
+        if "items" in b and b["type"]!="checklist": raise ValueError("Itens inesperados.")
+    kinds=[b["type"] for b in blocks]
+    if kinds.count("catalog")>1 or (("add" in kinds or "total" in kinds) and "catalog" not in kinds):
+        raise ValueError("Seleção de produtos inválida.")
+    return feature
+
+
 def validate_shop(raw):
-    if not isinstance(raw, dict) or set(raw) - {"frontend", "pages"} != set(DEFAULT) | {"products"}:
+    if not isinstance(raw, dict) or set(raw) - {"frontend", "pages", "pageFeatures"} != set(DEFAULT) | {"products"}:
         raise ValueError("Configuração incompleta.")
     out = {k: validate(k, raw[k]) for k in DEFAULT}
+    if "pageFeatures" in raw:
+        features = raw["pageFeatures"]
+        if not isinstance(features, list) or len(features) > 6:
+            raise ValueError("Use até seis ferramentas.")
+        out["pageFeatures"] = [validate_feature(f) for f in features]
     if "frontend" in raw:
         page = raw["frontend"]
         limits = {"html": 18000, "css": 18000, "js": 12000}
@@ -214,6 +239,23 @@ def page_bundle(raw, targets):
 
 
 def suggest(question, shop, complete, design=False):
+    if re.search(r"\bkit(?:s)?\b|checklist|lista de verifica[çc][ãa]o|montador|selecionar v[áa]rios produtos", question,re.I):
+        instruction = ("Projete uma funcionalidade de loja em JSON puro com page (product, cart ou checkout), title e blocks. "
+            "Componha os tipos note, checklist, catalog (selecionar produtos e quantidades), total e add (incluir todos atomicamente). "
+            "Cada bloco tem type e label. Checklist também exige items com 1 a 8 textos. Até 8 blocos. Texto em português. "
+            "Para kits inclua catalog, total e add. Não crie SKUs ou preços; o catálogo é dinâmico. "
+            "Contexto de ferramentas atuais: "+json.dumps(shop.get("pageFeatures",[]),ensure_ascii=False))
+        raw=complete([{"role":"system","content":instruction},{"role":"user","content":question}],1000)
+        feature=validate_feature(json.loads(re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$","",raw.strip(),flags=re.I)))
+        if re.search(r"\bkits?\b",question,re.I) and not {"catalog","total","add"} <= {b["type"] for b in feature["blocks"]}:
+            raise ValueError("O kit precisa de seleção, total e inclusão na sacola.")
+        key=feature["page"]
+        proposed={**shop,"pageFeatures":[f for f in shop.get("pageFeatures",[]) if f["page"]!=key or
+            (f["title"]!=feature["title"] and not ("catalog" in [b["type"] for b in feature["blocks"]] and "catalog" in [b["type"] for b in f["blocks"]]))]+[feature]}
+        if key not in shop.get("pages",{}):
+            proposed["pages"]={**shop.get("pages",{}),key:{"html":"<article>"+"".join(f"<shop-{slot}></shop-{slot}>" for slot in SLOTS[key])+"</article>",
+                "css":"article{max-width:64rem;margin:auto;padding:2rem;font:1rem/1.5 system-ui}shop-name{font-size:2rem;font-weight:650}shop-photo img{max-height:18rem}shop-buy button,shop-continue button,shop-confirm button{padding:.65rem 1rem}"}}
+        return {"config":validate_shop(proposed),"message":feature["title"]+" disponível na prévia."}
     design_words = (
         r"front[ -]?end|redesenh|redesign|(?:totalmente|completamente) (?:diferente|nov[oa])|"
         r"calculadora|quiz|interativ|carrossel|landing page|hotsite|anima[çc]|"

@@ -1,3 +1,4 @@
+import { mountPageTool, mergeSelection } from '../loja/page-tools.js'
 import { request, visitorState, ink } from '../loja/client.js?v=studio4'
 import { renderFrontend, renderShopPage } from '../loja/frontend.js?v=flow4'
 import { priceTotals } from '../loja/pricing.js'
@@ -263,10 +264,11 @@ function differences() {
       JSON.stringify(before.pages?.[key]) !== JSON.stringify(draft.pages?.[key])
     )
       result.push(name + ' · novo design')
+  if (JSON.stringify(before.pageFeatures) !== JSON.stringify(draft.pageFeatures)) result.push("Funcionalidades interativas atualizadas")
   return result
 }
 let previewProduct,
-  previewQty = 1,
+  previewCart = null,
   previewOptions = {}
 $('#preview-page').onchange = () => preview()
 function previewAction(action, id, options) {
@@ -278,10 +280,10 @@ function previewAction(action, id, options) {
   }
   if (action === 'add') {
     previewProduct = id
-    previewQty++
+    previewCart[id] = (previewCart[id] || 0) + 1
     notice('Produto adicionado à sacola de prévia.')
   }
-  if (action === 'minus') previewQty = Math.max(0, previewQty - 1)
+  if (action === 'minus') previewCart[id] = Math.max(0,(previewCart[id]||0)-1)
   if (action === 'details') {
     previewProduct = id
     if (draft.pages?.product) picker.value = 'product'
@@ -310,10 +312,22 @@ function preview() {
     option.disabled = option.value !== 'home' && !c.pages?.[option.value]
   if (picker.selectedOptions[0]?.disabled) picker.value = 'home'
   const page = picker.value
+  if (previewCart === null) previewCart = {[p.id]: Math.min(1,p.stock)}
+  const demoCatalog=c.products.filter(x=>x.visible)
+  const demoLines=demoCatalog.map(x=>({id:x.id,qty:Math.min(x.stock,previewCart[x.id]||0),stock:x.stock})).filter(x=>x.qty>0)
+  const tools=$('#preview-tools')
+  tools.replaceChildren()
+  for (const feature of (c.pageFeatures||[]).filter(f=>f.page===page)){
+    const slot=document.createElement('div');tools.append(slot)
+    mountPageTool(slot,feature,demoCatalog,previewCart,selection=>{
+      previewCart=Object.fromEntries(mergeSelection(demoLines,selection,demoCatalog).map(x=>[x.id,x.qty]))
+      notice('Kit adicionado à sacola da prévia.');preview()
+    })
+  }
   if (page !== 'home') {
     const item =
       c.products.find((x) => x.visible && x.id === previewProduct) || p
-    const qty = Math.min(previewQty, item.stock)
+    const qty = Math.min(previewCart[item.id]||0, item.stock)
     const delivery =
       (previewOptions.delivery === 'entrega' && c.shipping) || !c.pickup
         ? 'entrega'
@@ -326,13 +340,13 @@ function preview() {
       {
         product: item.id,
         canAdd: qty < item.stock,
-        lines: qty ? [{ id: item.id, qty, stock: item.stock }] : [],
+        lines: demoLines,
         coupon,
         delivery,
         payment: previewOptions.payment || 'aprovar',
         pickup: c.pickup,
         shipping: c.shipping,
-        totals: priceTotals(qty * item.price, c, coupon, delivery),
+        totals: priceTotals(demoLines.reduce((n,l)=>n+l.qty*c.products.find(x=>x.id===l.id).price,0), c, coupon, delivery),
         pending: false,
       },
       previewAction,

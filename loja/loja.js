@@ -1,3 +1,4 @@
+import { mergeSelection, mountPageTool } from './page-tools.js'
 import { read, save, request, visitorState, ink } from './client.js?v=studio4'
 import { priceTotals } from './pricing.js'
 import { renderFrontend, renderShopPage } from './frontend.js?v=flow4'
@@ -272,10 +273,32 @@ function shopAction(action, id, options) {
     (payment === 'aprovar' ? 'Simular aprovação' : 'Simular recusa')
   $('#review-order').showModal()
 }
+let currentTools
+function paintTools(page, product) {
+  const host = $('#purchase-tools')
+  const used = Object.fromEntries(currentLines().map(l => [l.id,l.qty]))
+  const entries = catalog.map(p => ({id:p.id,name:p.name,price:p.price,stock:available(p.id)}))
+  const features = (settings.pageFeatures || []).filter(f => f.page === page)
+  const signature = JSON.stringify([page,product,features,entries])
+  if (currentTools?.signature === signature) { currentTools.updates.forEach(update=>update(used)); return }
+  host.replaceChildren()
+  const updates = features.map(feature=>{
+    const slot=document.createElement('div');host.append(slot)
+    return mountPageTool(slot,feature,entries,used,selection=>{
+      if(pending) throw Error('Aguarde a operação atual.')
+      const next=mergeSelection(currentLines(),selection,catalog.map(p=>({...p,stock:available(p.id)})))
+      cart=Object.fromEntries(next.map(l=>[l.id,l.qty]))
+      save('cart',JSON.stringify(cart)); invalidate(); paint()
+      announce('Kit adicionado à sacola.')
+    })
+  })
+  currentTools={signature,updates}
+}
 function paintDesign() {
   const page = designRoute()
   const product =
     page === 'product' ? location.hash.slice('#produto/'.length) : null
+  paintTools(page,product)
   renderShopPage(
     $('#purchase-page'),
     settings,

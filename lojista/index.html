@@ -4,15 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Ateliê do Lojista · VJHTECH</title>
-    <link rel="stylesheet" href="./painel.css?v=flow2" />
-    <script type="module" src="./painel.js?v=flow5"></script>
-  </head>
+    <link rel="stylesheet" href="./painel.css?v=kit1" />
+    <script type="module" src="./painel.js?v=kit1"></script>
+  <link rel="stylesheet" href="../loja/page-tools.css"></head>
   <body>
     <header class="mast">
       <div class="identity">
         <b aria-hidden="true">a.</b><span>Ateliê do Lojista</span>
       </div>
-      <a href="../loja/?v=flow2" target="_blank" rel="noopener">Ver loja aplicada ↗</a>
+      <a href="../loja/?v=kit1" target="_blank" rel="noopener">Ver loja aplicada ↗</a>
     </header>
     <main>
       <div class="intro">
@@ -59,7 +59,7 @@
                 </button>
               </div>
             </form>
-            <div class="examples">
+            <div class="examples"><button data-example="Crie um montador de kit na página do produto. Deixe escolher produtos e quantidades, mostre o total e adicione o kit inteiro à sacola em um clique.">Criar montador de kit</button>
               <button
                 data-redesign data-example="Redesenhe toda a loja como uma revista de design chamada Casa Solar. Faça uma abertura editorial, uma ficha de produto com foto grande, uma sacola compacta e um checkout em duas colunas."
               >
@@ -97,7 +97,7 @@
           <label id="preview-picker" hidden>Página da prévia
             <select id="preview-page"><option value="home">Página inicial</option><option value="product">Produto</option><option value="cart">Sacola</option><option value="checkout">Checkout</option></select>
           </label>
-          <div id="shop-preview"></div>
+          <div id="shop-preview"></div><div id="preview-tools"></div>
         </section>
       </div>
     </main>

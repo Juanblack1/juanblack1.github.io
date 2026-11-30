@@ -1,4 +1,4 @@
-import { projects, experiments, profile } from './catalog.js?v=flow2'
+import { projects, experiments, profile } from './catalog.js?v=kit1'
 import { icons, icon, fold, esc, copy } from './ui.js'
 import { graphic } from './labs/graphics.js'
 
