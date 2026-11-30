@@ -376,8 +376,7 @@ body,
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .cover-copy,
-  .cover-project {
+  .cover-copy {
     animation: cover-enter 0.5s ease-out both;
   }
 }

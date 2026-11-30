@@ -13,6 +13,7 @@ test('a câmera do Atlas acompanha o ponteiro sem mover o botão de teste', asyn
   const city = page.locator('.cover-art[data-live]'),
     button = page.locator('.cover-go')
   await expect(city).toBeInViewport()
+  await page.evaluate(() => document.fonts.ready)
   const box = await city.boundingBox(),
     initialButton = await button.boundingBox()
   await page.mouse.move(box.x + box.width * 0.14, box.y + box.height * 0.55)
