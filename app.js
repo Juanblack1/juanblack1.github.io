@@ -1,14 +1,20 @@
-import { projects, experiments, profile } from './catalog.js?v=visitantes-2'
+import { projects, experiments, profile } from './catalog.js?v=atelier-1'
 import { icons, icon, fold, esc, copy } from './ui.js'
 import { graphic } from './labs/graphics.js'
 
 const filterNames = ['Todos', 'Aplicações', 'IA e automação', 'Ferramentas']
 const catalog = document.querySelector('#catalog'),
   filters = document.querySelector('#filters'),
-  search = document.querySelector('#search'),
-  end = document.querySelector('#catalog-end')
-let category = 'Todos',
-  expanded = false
+  search = document.querySelector('#search')
+let category = 'Todos'
+
+function projectCard(project, featured) {
+  const action = featured
+    ? '<span class="work-open">Abrir aplicativo ' + icon('upRight') + '</span>'
+    : '<span class="row-open" aria-hidden="true">' + icon('upRight') + '</span>'
+  const file = project.id === 'hellen' ? 'hellen-screen' : project.image
+  return `<a class="project-card ${featured ? 'work-feature' : 'work-row'}" href="#projeto/${project.id}" aria-label="Testar ${esc(project.name)}" style="--mat:${project.color}"><div class="work-picture"><img loading="lazy" src="./assets/${file}.webp" alt="" width="900" height="550"></div><div class="work-name"><span class="work-meta">${esc(featured ? project.group : project.tech)}</span><h3>${esc(project.name)}</h3></div><p class="work-desc">${esc(project.desc)}</p>${action}</a>`
+}
 function renderCatalog() {
   const term = fold(search.value.trim())
   const matches = projects.filter(
@@ -16,23 +22,15 @@ function renderCatalog() {
       (category === 'Todos' || p.group === category) &&
       fold([p.name, p.repo, p.desc, p.tech, p.group].join(' ')).includes(term),
   )
-  const limit = expanded || term || category !== 'Todos' ? matches.length : 3,
-    visible = matches.slice(0, limit)
-  catalog.innerHTML = visible
-    .map(
-      (p) =>
-        `<a class="project-card card" href="#projeto/${p.id}" aria-label="Testar ${esc(p.name)}"><div class="card-visual" style="--card-bg:${p.color}"><img src="./assets/${p.id === 'hellen' ? 'hellen-screen' : p.image}.webp" alt="" width="820" height="540" loading="lazy"></div><div class="card-copy"><span class="mono">${p.tech}</span><h3>${p.name}</h3><p>${p.desc}</p><span class="card-link">Abrir projeto ${icon('arrow')}</span></div></a>`,
-    )
+  const showcase = !term && category === 'Todos'
+  catalog.innerHTML = matches
+    .map((p, i) => projectCard(p, showcase && i < 2))
     .join('')
   if (!matches.length)
     catalog.innerHTML =
-      '<div class="empty"><h3>Nenhum projeto encontrado</h3><p>Tente outro nome, tecnologia ou área.</p><button class="btn btn-light" id="clear-search">Limpar filtros</button></div>'
-  end.innerHTML =
-    category === 'Todos' && !term
-      ? `<button class="btn btn-light" id="expand-catalog" aria-expanded="${expanded}" aria-controls="catalog">${expanded ? 'Mostrar destaques' : 'Ver todos os ' + projects.length + ' projetos'} ${icon(expanded ? 'up' : 'down')}</button>`
-      : ''
+      '<div class="empty"><h3>Nenhum projeto encontrado</h3><p>Tente outro termo ou escolha uma área diferente.</p><button class="ink-link" id="clear-search">Limpar filtros</button></div>'
   document.querySelector('#result-status').textContent =
-    visible.length + ' de ' + matches.length + ' projetos exibidos.'
+    matches.length + ' de ' + projects.length + ' projetos exibidos.'
   filters
     .querySelectorAll('button')
     .forEach((b) =>
@@ -42,7 +40,7 @@ function renderCatalog() {
 filters.innerHTML = filterNames
   .map(
     (g) =>
-      `<button type="button" class="filter btn btn-outline-secondary" data-group="${g}">${g}</button>`,
+      `<button type="button" class="filter" data-group="${g}">${g}</button>`,
   )
   .join('')
 filters.onclick = (e) => {
@@ -57,28 +55,24 @@ catalog.addEventListener('click', (e) => {
   if (e.target.closest('#clear-search')) {
     category = 'Todos'
     search.value = ''
-    expanded = false
     renderCatalog()
     search.focus()
   }
 })
-end.onclick = () => {
-  const before = expanded
-  expanded = !expanded
-  renderCatalog()
-  if (before) {
-    filters.querySelector('button').focus()
-    filters.scrollIntoView({ block: 'center' })
-  } else {
-    catalog.children[3]?.focus()
-  }
+function labVisual(p) {
+  if (p.id === 'estudio-de-formas')
+    return '<img src="./assets/forma-cobre.webp" alt="" width="180" height="180" loading="lazy">'
+  if (p.id === 'atlas-de-rotas')
+    return '<img src="./assets/atlas-small.webp" alt="" width="290" height="190" loading="lazy">'
+  return graphic(p.id)
 }
 document.querySelector('#lab-cards').innerHTML = experiments
   .map(
     (p) =>
-      `<a href="#projeto/${p.id}" class="lab-card" aria-label="Testar ${p.name}"><div class="lab-graphic">${graphic(p.id)}</div><div class="lab-body"><span class="mono">${p.tech}</span><h3>${p.name}</h3><p>${p.desc}</p><span class="card-link">Abrir ferramenta ${icon('arrow')}</span></div></a>`,
+      `<a href="#projeto/${p.id}" class="lab-card experiment" aria-label="Testar ${esc(p.name)}"><div class="experiment-art art-${p.id}">${labVisual(p)}</div><div class="experiment-title"><h3>${esc(p.name)}</h3>${icon('upRight')}</div><p>${esc(p.desc)}</p></a>`,
   )
   .join('')
+
 icons()
 renderCatalog()
 
@@ -122,6 +116,7 @@ const dialog = document.querySelector('#workspace'),
 const all = [...projects, ...experiments],
   pageTitle = document.title
 const apps = {
+  'estudio-de-formas': () => import('./labs/forma.js').then((m) => m.forma),
   'atlas-de-rotas': () => import('./labs/atlas.js').then((m) => m.atlas),
   'pulso-de-caixa': () => import('./labs/caixa.js').then((m) => m.caixa),
   'brief-de-produto': () => import('./labs/brief.js').then((m) => m.brief),
@@ -161,7 +156,25 @@ async function selectView(p) {
       '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Abrindo ' +
       esc(p.name) +
       '…'
-    frame.addEventListener('load', () => loading.remove(), { once: true })
+    frame.addEventListener('load', () => {
+      loading.remove()
+      try {
+        frame.contentDocument?.addEventListener('keydown', (event) => {
+          if (
+            event.key === 'Escape' &&
+            !event.defaultPrevented &&
+            !frame.contentDocument.querySelector(
+              'dialog[open], [aria-modal="true"]',
+            )
+          ) {
+            event.preventDefault()
+            close()
+          }
+        })
+      } catch {
+        /* The external application owns its keyboard events. */
+      }
+    })
     area.append(loading, frame)
     return
   }
@@ -241,7 +254,15 @@ function close() {
   history.replaceState(null, '', origin || '#' + target)
   route()
   if (trigger?.isConnected) trigger.scrollIntoView({ block: 'nearest' })
-  else document.querySelector('#' + target)?.scrollIntoView()
+  else {
+    const section = document.getElementById(target)
+    const heading = section?.querySelector('h2')
+    if (heading) {
+      heading.tabIndex = -1
+      heading.focus({ preventScroll: true })
+    }
+    section?.scrollIntoView()
+  }
 }
 document.addEventListener('click', (e) => {
   const link = e.target.closest('a[href^="#projeto/"]')
@@ -258,7 +279,7 @@ document.addEventListener('click', (e) => {
   e.preventDefault()
   lastTrigger = link
   history.pushState(
-    { fromPortfolio: location.hash || location.pathname },
+    { fromPortfolio: '#' + (link.closest('section[id]')?.id || 'inicio') },
     '',
     link.getAttribute('href'),
   )

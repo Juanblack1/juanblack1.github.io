@@ -9,7 +9,7 @@ export const projects = [
     repo: 'ProjectChat',
     url: 'https://projectchat-demo.vercel.app',
     image: 'chat-guest',
-    color: '#ccdeeb',
+    color: '#b9d3c7',
     embed: 'https://juan-veronez-projectchat.e-commerce-infra.workers.dev/',
     mode: 'Acesso de visitante',
   },
@@ -23,7 +23,7 @@ export const projects = [
     url: 'https://motoboy-manager.vercel.app',
     embed: './vendor/motoboy/',
     image: 'motoboy',
-    color: '#d7e3ed',
+    color: '#e5c4a7',
     mode: 'Aplicação original · visitante',
   },
   {
@@ -128,6 +128,14 @@ export const projects = [
   },
 ]
 export const experiments = [
+  {
+    id: 'estudio-de-formas',
+    name: 'Estúdio de formas',
+    tech: 'Geometria 3D',
+    desc: 'Modele uma escultura, escolha o material e exporte a imagem em PNG.',
+    source: 'labs/forma.js',
+    mode: 'Laboratório visual',
+  },
   {
     id: 'atlas-de-rotas',
     name: 'Atlas de Rotas',
