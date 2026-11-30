@@ -329,6 +329,7 @@ async function submitOrder(e) {
   }
   pending = true
   $('#checkout button').disabled = true
+  $('#checkout button').textContent = 'Confirmando…'
   try {
     await ensure()
     if (!orderKey) {
@@ -362,7 +363,11 @@ async function submitOrder(e) {
     announce(err.message)
   } finally {
     pending = false
-    if ($('#checkout button')) $('#checkout button').disabled = false
+    const submit = $('#checkout button')
+    if (submit) {
+      submit.disabled = false
+      submit.textContent = 'Confirmar pedido de teste'
+    }
   }
 }
 document.addEventListener('click', async (e) => {
