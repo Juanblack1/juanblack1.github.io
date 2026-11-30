@@ -1,0 +1,82 @@
+{
+  "agenda": {
+    "title": "Agenda",
+    "features": [
+      "Criar compromissos com data, horário e descrição",
+      "Reagendar compromissos sem perder o histórico",
+      "Filtrar compromissos por período e responsável"
+    ],
+    "check": "Um compromisso criado aparece no dia e horário selecionados",
+    "question": "Quais informações são necessárias para registrar um compromisso?"
+  },
+  "logistica": {
+    "title": "Logística",
+    "features": [
+      "Cadastrar locais de coleta e entrega",
+      "Atribuir entregas a uma pessoa responsável",
+      "Atualizar o estado de cada entrega"
+    ],
+    "check": "Uma entrega atribuída aparece com responsável e estado atualizados",
+    "question": "Quais etapas sua equipe acompanha entre coleta e entrega?"
+  },
+  "suporte": {
+    "title": "Suporte",
+    "features": [
+      "Registrar solicitações com descrição e prioridade",
+      "Atribuir solicitações a atendentes",
+      "Adicionar respostas e atualizar o estado da solicitação"
+    ],
+    "check": "Uma solicitação respondida exibe a resposta e o estado atualizado",
+    "question": "Quais informações ajudam a identificar e encaminhar cada solicitação?"
+  },
+  "financeiro": {
+    "title": "Financeiro",
+    "features": [
+      "Registrar contas a pagar com vencimento",
+      "Registrar recebimentos com data e origem",
+      "Filtrar lançamentos por período e situação"
+    ],
+    "check": "Um lançamento filtrado aparece conforme período e situação selecionados",
+    "question": "Quais categorias sua equipe usa para organizar lançamentos?"
+  },
+  "educacao": {
+    "title": "Educação",
+    "features": [
+      "Cadastrar turmas com período e educador responsável",
+      "Registrar presença dos participantes por encontro",
+      "Consultar frequência por participante e turma"
+    ],
+    "check": "A frequência registrada aparece na consulta da turma correspondente",
+    "question": "Como sua equipe registra presença durante cada encontro?"
+  },
+  "vendas": {
+    "title": "Vendas",
+    "features": [
+      "Cadastrar contatos interessados com dados de contato",
+      "Registrar interações realizadas com cada contato",
+      "Atualizar a etapa de negociação de cada oportunidade"
+    ],
+    "check": "Uma oportunidade atualizada aparece na etapa selecionada",
+    "question": "Quais etapas um contato percorre até concluir uma negociação?"
+  },
+  "estoque": {
+    "title": "Estoque",
+    "features": [
+      "Cadastrar itens com descrição e unidade de medida",
+      "Registrar entradas e saídas de itens",
+      "Consultar saldo atual e histórico de movimentações"
+    ],
+    "check": "Uma saída registrada reduz o saldo do item correspondente",
+    "question": "Quais motivos de entrada e saída precisam ser registrados?"
+  },
+  "dados": {
+    "title": "Dados",
+    "features": [
+      "Importar arquivos tabulares com campos identificados",
+      "Validar registros e apontar campos ausentes",
+      "Exportar registros filtrados em arquivo tabular"
+    ],
+    "check": "A importação exibe os registros válidos e os campos ausentes",
+    "question": "Quais formatos de arquivo sua equipe precisa importar?"
+  }
+}
