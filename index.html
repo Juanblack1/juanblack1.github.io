@@ -25,7 +25,7 @@
     />
     <meta
       property="og:image:alt"
-      content="Portfólio de Juan Veronez com uma escultura em cobre do Estúdio de formas"
+      content="Portfólio de Juan Veronez com cinco formas geométricas em 3D"
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://juanblack1.github.io/" />
@@ -40,7 +40,7 @@
     <link rel="stylesheet" href="./vendor/bootstrap/components.css" />
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./showcase.css?v=atelier-1" />
-    <link rel="stylesheet" href="./portfolio.css?v=atelier-1" />
+    <link rel="stylesheet" href="./portfolio.css?v=formas-3d" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -55,6 +55,7 @@
       }
     </script>
     <script type="module" src="./app.js?v=atelier-1"></script>
+    <script type="module" src="./hero-scene.js"></script>
   </head>
   <body id="inicio">
     <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -103,24 +104,31 @@
               ></a>
             </div>
           </div>
-          <a
-            class="sculpture"
-            href="#projeto/estudio-de-formas"
-            aria-label="Experimentar o Estúdio de formas"
-            data-enter
-          >
-            <img
-              class="sculpture-object"
-              src="./assets/forma-cobre.webp"
-              width="940"
-              height="940"
-              alt="Escultura de cobre formada por discos que desenham um nó de três voltas"
-              fetchpriority="high"
-            />
-            <span class="sculpture-action"
+          <div class="sculpture" data-enter>
+            <div
+              class="forms-stage"
+              tabindex="0"
+              role="group"
+              aria-label="Cinco formas em 3D. Mova o ponteiro, arraste na horizontal ou use as setas para girar a composição."
+            >
+              <img
+                class="forms-poster"
+                src="./assets/formas-espaciais.webp"
+                width="900"
+                height="825"
+                alt="Anel de cobre, placas de marfim, cristal azul, esfera de prata e medalha dourada"
+                fetchpriority="high"
+              />
+            </div>
+            <span class="motion-cue" aria-hidden="true"
+              ><span class="cursor-cue">Mova o cursor para girar</span
+              ><span class="touch-cue">Arraste para girar</span
+              ><span class="key-cue">Use as setas para girar</span></span
+            >
+            <a class="sculpture-action" href="#projeto/estudio-de-formas"
               >Estúdio de formas <i data-icon="upRight"></i
-            ></span>
-          </a>
+            ></a>
+          </div>
         </div>
         <div class="measure opening-foot">
           <span><i data-icon="pin"></i> Jaboticabal, SP</span

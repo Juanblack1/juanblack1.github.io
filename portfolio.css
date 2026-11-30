@@ -228,16 +228,36 @@ body {
   inset: 0 -10%;
   background: radial-gradient(ellipse at 50% 53%, #46352a70, transparent 66%);
 }
-.sculpture-object {
-  width: 95%;
-  height: auto;
-  max-height: clamp(365px, 60svh, 585px);
-  object-fit: contain;
-  filter: drop-shadow(0 20px 20px #08090c7a);
-  transition: transform 0.45s ease;
+.forms-stage {
+  width: 100%;
+  aspect-ratio: 1.09;
+  max-height: min(66svh, 630px);
+  position: relative;
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
 }
-.sculpture:hover .sculpture-object {
-  transform: rotate(-3deg) scale(1.025);
+.forms-stage canvas,
+.forms-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+.forms-stage canvas {
+  opacity: 0;
+}
+.forms-stage[data-renderer] canvas {
+  opacity: 1;
+}
+.forms-stage[data-renderer] .forms-poster {
+  visibility: hidden;
+}
+.forms-stage:focus-visible {
+  outline: 1px solid var(--ember);
+  outline-offset: 2px;
+  border-radius: 8px;
 }
 .sculpture-action {
   position: absolute;
@@ -778,14 +798,14 @@ body {
     margin-top: 18px;
   }
   .sculpture {
-    height: clamp(222px, 64vw, 335px);
+    height: clamp(255px, 78vw, 365px);
     margin-inline: 0;
     justify-self: stretch;
   }
-  .sculpture-object {
-    width: 73%;
-    height: 91%;
-    object-fit: contain;
+  .forms-stage {
+    height: calc(100% - 24px);
+    max-height: none;
+    align-self: start;
   }
   .sculpture-action {
     font-size: 10px;
@@ -934,5 +954,62 @@ body {
   }
 }
 
-@media (min-width:701px){.opening{min-height:calc(100svh - 68px);display:flex;flex-direction:column}.opening-grid{flex:1}.opening-foot{flex:none}}
-@media(max-width:700px){.bio h2{font-size:clamp(50px,11vw,62px)}}
+@media (min-width: 701px) {
+  .opening {
+    min-height: calc(100svh - 68px);
+    display: flex;
+    flex-direction: column;
+  }
+  .opening-grid {
+    flex: 1;
+  }
+  .opening-foot {
+    flex: none;
+  }
+}
+@media (max-width: 700px) {
+  .bio h2 {
+    font-size: clamp(50px, 11vw, 62px);
+  }
+}
+
+.motion-cue {
+  display: none;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 8px 0;
+  color: #bcb8b1;
+  font: 400 11px/1.45 var(--mono);
+  pointer-events: none;
+}
+.sculpture:has(.forms-stage[data-renderer]) .motion-cue {
+  display: block;
+}
+.touch-cue,
+.key-cue {
+  display: none;
+}
+@media (pointer: coarse) {
+  .cursor-cue {
+    display: none;
+  }
+  .touch-cue {
+    display: inline;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cursor-cue,
+  .touch-cue {
+    display: none;
+  }
+  .key-cue {
+    display: inline;
+  }
+}
+@media (max-width: 700px) {
+  .motion-cue {
+    font-size: 10px;
+    bottom: 10px;
+  }
+}
