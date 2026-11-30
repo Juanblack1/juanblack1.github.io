@@ -1,3 +1,6 @@
 node_modules/
 test-results/
 playwright-report/
+integrations/projectchat/out/
+.wrangler/
+__pycache__/

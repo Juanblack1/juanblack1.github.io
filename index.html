@@ -37,7 +37,9 @@
       type="font/woff2"
       crossorigin
     />
+    <link rel="stylesheet" href="./vendor/bootstrap/components.css" />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./showcase.css" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -51,7 +53,7 @@
         ]
       }
     </script>
-    <script type="module" src="./app.js"></script>
+    <script type="module" src="./app.js?v=visitantes-2"></script>
   </head>
   <body>
     <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -90,19 +92,16 @@
             </p>
             <h1>Juan<br />Veronez<span class="period">.</span></h1>
             <p class="hero-lead">
-              Desenvolvo aplicações web e automações. Teste 10 projetos do
-              GitHub e três ferramentas de logística, dados e IA no navegador.
+              Desenvolvo sistemas para organizar entregas, atender clientes e conectar pessoas. Experimente os projetos aqui no navegador.
             </p>
             <div class="actions">
               <a class="btn btn-blue" href="#projetos"
                 >Ver projetos <i data-icon="down"></i></a
               ><a
                 class="text-link"
-                href="https://github.com/Juanblack1"
-                target="_blank"
-                rel="noopener"
-                ><i data-icon="github"></i> GitHub
-                <i class="small" data-icon="upRight"></i
+                href="#projeto/projectchat"
+                >Abrir o ProjectChat
+                <i class="small" data-icon="arrow"></i
               ></a>
             </div>
             <span class="location"
@@ -146,11 +145,10 @@
         <div class="wrap">
           <div class="section-head">
             <div>
-              <h2>Projetos em ação<span>.</span></h2>
+              <h2>Projetos para experimentar<span>.</span></h2>
             </div>
             <p>
-              Experimente os fluxos de uso e consulte o código de cada projeto
-              no GitHub.
+              Escolha um projeto para abrir o aplicativo. O código-fonte fica ao lado da experiência.
             </p>
           </div>
           <div class="catalog-tools">
@@ -295,8 +293,8 @@
             <span id="demo-kind" class="mono"></span>
             <h2 id="demo-title" tabindex="-1"></h2>
           </div>
-          <button type="button" id="close-project" class="btn btn-light">
-            <span>Voltar ao portfólio</span><i data-icon="close"></i>
+          <button type="button" id="close-project" aria-label="Voltar ao portfólio" class="btn btn-light">
+            <span>Voltar<span class="return-detail"> ao portfólio</span></span><i data-icon="close"></i>
           </button>
         </header>
         <div id="demo-content" class="workspace-content"></div>

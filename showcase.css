@@ -1,0 +1,241 @@
+/* Portfolio shell; embedded products keep their own visual identities. */
+:root {
+  --bg: #f6f7f2;
+  --ink: #172523;
+  --blue: #2947d8;
+}
+.site-header {
+  background: #fcfcf8;
+}
+.hero {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 78% 55%, #dfe5ff 0, transparent 53%),
+    linear-gradient(115deg, #fbfbf5, #f0f2ea);
+}
+.hero-preview {
+  box-shadow: 0 22px 46px -24px #18287375;
+  border: 1px solid #2234ae;
+  border-radius: 20px;
+}
+.hero .role {
+  font-weight: 500;
+  letter-spacing: 0.095em;
+}
+.hero .actions .btn,
+.contact-top {
+  border-radius: 30px;
+}
+.projects {
+  background: #fffefa;
+}
+.section-head h2 {
+  max-width: 12ch;
+}
+.section-head > p {
+  padding-left: 18px;
+  border-left: 2px solid #b8c5fa;
+}
+.catalog-tools {
+  background: #f2f3ec;
+  border: 1px solid #dce0d5;
+  border-radius: 14px;
+  padding: 10px;
+}
+.filter.btn {
+  font-family: var(--sans);
+  border-radius: 30px;
+  font-size: 14px;
+  min-height: 42px;
+  color: var(--ink);
+}
+.filter[aria-pressed='true'] {
+  background: #203cbb;
+  color: white;
+  border-color: #203cbb;
+}
+.catalog {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.project-card {
+  border-radius: 16px;
+  background: #fffefa;
+}
+.project-card:first-child {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1.16fr 1fr;
+}
+.project-card:first-child .card-visual {
+  height: 100%;
+  min-height: 220px;
+  border-bottom: 0;
+  padding: 22px 22px 0;
+}
+.project-card:first-child .card-copy {
+  padding: clamp(22px, 3vw, 42px);
+  justify-content: center;
+}
+.project-card:first-child h3 {
+  font-size: clamp(30px, 4vw, 58px);
+  letter-spacing: -0.07em;
+}
+.project-card:first-child .card-link {
+  margin-top: 10px;
+}
+.card-visual {
+  aspect-ratio: 2.45;
+}
+.card-copy .mono {
+  color: #354b75;
+}
+.card-link {
+  color: #253fa8;
+}
+.workspace {
+  width: min(1480px, calc(100% - 28px));
+  height: calc(100dvh - 24px);
+  border-radius: 18px;
+}
+.workspace-bar {
+  padding: 12px 22px;
+  background: #162623;
+  color: #fff;
+  border: 0;
+}
+.workspace-title .mono {
+  color: #b3c9c3;
+}
+.workspace-bar #close-project {
+  color: white;
+  border-color: #839c94;
+  border-radius: 22px;
+}
+.workspace-bar #close-project:hover {
+  background: #304540;
+}
+.workspace-bar .small-mark {
+  background: #455feb;
+}
+.workspace-content {
+  position: relative;
+}
+.player-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #f5f7f1;
+  border-bottom: 1px solid #d6ddd2;
+  padding: 7px 22px;
+}
+.player-context {
+  font: 12px var(--mono);
+  color: #40554d;
+}
+.player-actions {
+  display: flex;
+  gap: 6px;
+}
+.player-actions .btn {
+  min-height: 34px;
+  padding: 4px 11px;
+  color: #324640;
+  border-color: #b7c3b9;
+  border-radius: 7px;
+  font-size: 13px;
+  background: white;
+}
+.player-actions .btn:hover {
+  background: #e5ebe3;
+}
+.app-player .workspace-content {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.app-player .demo-mount {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+.app-player .demo-frame {
+  height: 100%;
+  min-height: 0;
+}
+.app-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--bg);
+  color: var(--blue);
+}
+@media (max-width: 660px) {
+  .catalog {
+    grid-template-columns: 1fr;
+  }
+  .project-card:first-child {
+    display: flex;
+  }
+  .project-card:first-child .card-visual {
+    min-height: 0;
+    height: auto;
+  }
+  .project-card:first-child .card-copy {
+    padding: 18px;
+  }
+  .section-head > p {
+    padding: 0;
+    border: 0;
+  }
+  .workspace {
+    width: 100%;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .workspace-bar {
+    padding: 9px 12px;
+  }
+  .player-tools {
+    padding: 5px 10px;
+  }
+  .player-context {
+    font-size: 10px;
+  }
+  .player-actions .btn {
+    min-height: 40px;
+    gap: 5px;
+    padding: 4px 7px;
+  }
+  .catalog-tools {
+    padding: 8px;
+  }
+  .workspace-bar #close-project {
+    min-height: 44px;
+  }
+  .hero-preview {
+    border-radius: 13px;
+  }
+}
+
+@media (max-width: 660px) {
+  .workspace-bar #close-project > span {
+    display: inline;
+  }
+  .workspace-bar #close-project .return-detail {
+    display: none;
+  }
+  .workspace-title {
+    min-width: 0;
+  }
+  .workspace-title h2 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

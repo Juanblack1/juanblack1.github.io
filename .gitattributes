@@ -6,3 +6,7 @@
 vendor/cinco/assets/* linguist-vendored
 vendor/cinco/assets/*.js -diff
 vendor/cinco/assets/*.css -diff
+vendor/** linguist-vendored
+vendor/**/assets/*.js -diff
+vendor/**/assets/*.css -diff
+*.woff binary

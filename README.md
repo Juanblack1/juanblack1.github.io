@@ -10,7 +10,7 @@ Na pasta que contém `index.html`, execute `python -m http.server 4178` ou `py -
 
 ## Testes de regressão
 
-Com Node.js e Python instalados, execute `npm ci`, `npx playwright install chromium` e `npm test`. A suíte abre um servidor local e verifica o menu móvel, a busca, a exportação, as entradas longas e o envio simultâneo em duas abas. Para testar uma publicação, defina `PORTFOLIO_URL` com o endereço público antes de executar os testes.
+Com Node.js e Python instalados, execute `npm ci`, `npx playwright install chromium` e `npm test`. A suíte abre um servidor local e verifica o menu móvel, a busca, a exportação, as entradas longas e a conversa por convite entre dois navegadores independentes e o retorno ao catálogo. Para testar uma publicação, defina `PORTFOLIO_URL` com o endereço público antes de executar os testes.
 
 ## Ferramentas do laboratório
 
@@ -24,18 +24,24 @@ Com Node.js e Python instalados, execute `npm ci`, `npx playwright install chrom
 
 | Projeto           | Experiência no portfólio                                                                          | Projeto completo                                                              |
 | ----------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Motoboy Manager   | Despacho, coleta e confirmação de entrega em um pedido de demonstração                            | [Aplicação](https://motoboy-manager.vercel.app)                               |
-| LumiKids          | Três temas com contas do minijogo original                                                        | [Aplicação](https://lumikids.vercel.app)                                      |
-| AgentOps Platform | Consulta local com fonte identificada e revisão humana                                            | [Aplicação](https://agentops-platform-rho.vercel.app)                         |
-| ProjectChat       | Conversa entre dois perfis, com armazenamento local e sincronização entre abas do mesmo navegador | [Aplicação](https://projectchat-demo.vercel.app)                              |
-| AI Service Desk   | Abertura, priorização, atribuição e resolução em uma fila de demonstração                         | [Aplicação](https://chamados-ia-platform.vercel.app)                          |
-| Five Projects Lab | Aplicação original incorporada com cinco módulos                                                  | [Aplicação](https://juanblack1.github.io/five-projects-lab/)                  |
-| SquadsCLI         | Leitor original de cartões Markdown com exportação de JSON                                        | [CLI e cockpit](https://github.com/Juanblack1/squadscli)                      |
-| AI Element Picker | Captura do DOM e formatador original da extensão sobre uma interface de teste                     | [Extensão](https://github.com/Juanblack1/ai-element-picker)                   |
-| Pokémon Play      | Busca e atributos de 1.025 espécies do catálogo integrado ao launcher                             | [Launcher Windows](https://github.com/Juanblack1/pokemonplay/releases/latest) |
-| Hellen Designer   | Vitrine de procedimentos com os dados de referência do projeto                                    | [Vitrine oficial](https://hellen-designer.vercel.app)                         |
+| Motoboy Manager | Painéis originais, com o repositório local de demonstração do próprio produto. A entrada abre a central de operações. | [Fonte](https://github.com/Juanblack1/motoboy-manager) |
+| LumiKids | Jogos e histórias originais, catálogo público incluído na compilação, favoritos e progresso de visitante no navegador. | [Fonte](https://github.com/Juanblack1/LumiKids) |
+| AgentOps Platform | Frontend público hospedado pelo projeto. Os serviços conectados dependem da disponibilidade da aplicação original. | [Aplicação](https://agentops-platform-rho.vercel.app) |
+| ProjectChat | Cliente Next.js original com acesso anônimo. O convite de uso único conecta uma segunda pessoa. Cada sala tem armazenamento próprio no servidor por 24 horas. | [Fonte](https://github.com/Juanblack1/ProjectChat) |
+| AI Service Desk | Portal original do solicitante, triagem determinística e regras de prioridade do repositório. Os chamados do visitante ficam no navegador. | [Fonte](https://github.com/Juanblack1/chamados-ia-platform) |
+| Five Projects Lab | Cinco módulos da aplicação original. | [Aplicação](https://juanblack1.github.io/five-projects-lab/) |
+| SquadsCLI | Leitor Markdown original da CLI. | [Fonte](https://github.com/Juanblack1/squadscli) |
+| AI Element Picker | Captura de DOM e formatador da extensão em uma página de teste. | [Fonte](https://github.com/Juanblack1/ai-element-picker) |
+| Pokémon Play | Pokédex do launcher. A execução dos jogos requer o aplicativo Windows. | [Launcher](https://github.com/Juanblack1/pokemonplay/releases/latest) |
+| Hellen Designer | Vitrine pública compilada do frontend original. | [Aplicação](https://hellen-designer.vercel.app) |
 
-As aplicações externas que permitem incorporação também abrem na aba **Aplicação original**. O projeto da Hellen restringe a incorporação de seu site oficial. Os dados de teste e as ações locais são independentes das contas e dos bancos dos projetos publicados. As aplicações originais e as consultas do GitHub Radar dependem de conectividade.
+### Edições de visitante
+
+A interface do catálogo usa componentes do Bootstrap 5.3.8 servidos pelo próprio site. Os aplicativos preservam as interfaces de seus respectivos repositórios.
+
+O serviço de visitantes do ProjectChat está em `integrations/projectchat/`. Execute `python build.py` nessa pasta e publique com `npx wrangler@4 deploy` na conta Cloudflare responsável pelo Worker. O build usa uma revisão fixa do cliente original. Um Durable Object por sala armazena as duas identidades, mensagens e anexos. A expiração é aplicada a cada acesso e um alarme remove os dados.
+
+Para reconstruir Motoboy Manager, LumiKids ou Service Desk, use uma cópia descartável do repositório original na revisão indicada em `integrations/catalog/build.py`, instale as dependências com `npm ci` na raiz e execute `python integrations/catalog/build.py <motoboy|lumikids|desk> <checkout>`. O script prepara a integração na cópia descartável e gera os arquivos estáticos em `vendor/`.
 
 ## Fonte e manutenção
 

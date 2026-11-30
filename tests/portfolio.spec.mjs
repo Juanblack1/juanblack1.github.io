@@ -49,27 +49,6 @@ test('a tabela dos maiores valores de caixa continua utilizável no celular', as
   ).toBeLessThanOrEqual(1)
 })
 
-test('duas abas enviam mensagens no mesmo instante sem perder um dos envios', async ({
-  context,
-}) => {
-  const pages = await Promise.all([context.newPage(), context.newPage()])
-  await Promise.all(pages.map((p) => p.goto('/#projeto/projectchat')))
-  await pages[1].getByRole('button', { name: 'Conversar como Caio' }).click()
-  const texts = ['Mensagem da Lia', 'Resposta do Caio']
-  await Promise.all(
-    pages.map((p, i) => p.locator('input[name="message"]').fill(texts[i])),
-  )
-  await Promise.all(
-    pages.map((p) =>
-      p.getByRole('button', { name: 'Enviar mensagem' }).click(),
-    ),
-  )
-  for (const p of pages) {
-    for (const message of texts)
-      await expect(p.locator('.chat-stream')).toContainText(message)
-  }
-})
-
 test('os dez projetos aparecem na busca e as três ferramentas têm endereços próprios', async ({
   page,
 }) => {

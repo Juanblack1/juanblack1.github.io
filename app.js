@@ -1,4 +1,4 @@
-import { projects, experiments, profile } from './catalog.js'
+import { projects, experiments, profile } from './catalog.js?v=visitantes-2'
 import { icons, icon, fold, esc, copy } from './ui.js'
 import { graphic } from './labs/graphics.js'
 
@@ -21,7 +21,7 @@ function renderCatalog() {
   catalog.innerHTML = visible
     .map(
       (p) =>
-        `<a class="project-card" href="#projeto/${p.id}" aria-label="Testar ${esc(p.name)}"><div class="card-visual" style="--card-bg:${p.color}"><img src="./assets/${p.id === 'hellen' ? 'hellen-screen' : p.image}.webp" alt="" width="820" height="540" loading="lazy"></div><div class="card-copy"><span class="mono">${p.tech}</span><h3>${p.name}</h3><p>${p.desc}</p><span class="card-link">Testar projeto ${icon('arrow')}</span></div></a>`,
+        `<a class="project-card card" href="#projeto/${p.id}" aria-label="Testar ${esc(p.name)}"><div class="card-visual" style="--card-bg:${p.color}"><img src="./assets/${p.id === 'hellen' ? 'hellen-screen' : p.image}.webp" alt="" width="820" height="540" loading="lazy"></div><div class="card-copy"><span class="mono">${p.tech}</span><h3>${p.name}</h3><p>${p.desc}</p><span class="card-link">Abrir projeto ${icon('arrow')}</span></div></a>`,
     )
     .join('')
   if (!matches.length)
@@ -42,7 +42,7 @@ function renderCatalog() {
 filters.innerHTML = filterNames
   .map(
     (g) =>
-      `<button type="button" class="filter" data-group="${g}">${g}</button>`,
+      `<button type="button" class="filter btn btn-outline-secondary" data-group="${g}">${g}</button>`,
   )
   .join('')
 filters.onclick = (e) => {
@@ -125,13 +125,6 @@ const apps = {
   'atlas-de-rotas': () => import('./labs/atlas.js').then((m) => m.atlas),
   'pulso-de-caixa': () => import('./labs/caixa.js').then((m) => m.caixa),
   'brief-de-produto': () => import('./labs/brief.js').then((m) => m.brief),
-  'motoboy-manager': () =>
-    import('./labs/aplicacoes.js').then((m) => m.motoboy),
-  lumikids: () => import('./labs/aplicacoes.js').then((m) => m.lumikids),
-  agentops: () => import('./labs/aplicacoes.js').then((m) => m.agentops),
-  projectchat: () => import('./labs/aplicacoes.js').then((m) => m.projectchat),
-  chamados: () => import('./labs/aplicacoes.js').then((m) => m.chamados),
-  hellen: () => import('./labs/aplicacoes.js').then((m) => m.hellen),
   picker: () => import('./labs/ferramentas.js').then((m) => m.picker),
   squadscli: () => import('./labs/ferramentas.js').then((m) => m.squads),
   pokemonplay: () => import('./labs/ferramentas.js').then((m) => m.pokemon),
@@ -140,19 +133,36 @@ const apps = {
 let activeId = null,
   controller = null,
   lastTrigger = null
-async function selectView(p, view) {
+async function selectView(p) {
   controller?.abort()
   controller = new AbortController()
   const { signal } = controller
-  body
-    .querySelectorAll('[data-view]')
-    .forEach((b) =>
-      b.setAttribute('aria-pressed', String(b.dataset.view === view)),
-    )
   const area = body.querySelector('.demo-mount')
   area.replaceChildren()
-  if (view === 'original') {
-    area.innerHTML = `<p class="frame-hint">Aplicação hospedada pelo projeto. Se o navegador restringir o login incorporado, use “Abrir site original”.</p><iframe class="demo-frame" title="${esc(p.name)} — aplicação publicada" src="${p.url}" referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+  const source = p.embed || (p.url && p.id !== 'cinco' ? p.url : null)
+  dialog.classList.toggle('app-player', Boolean(source))
+  if (source) {
+    const frame = document.createElement('iframe')
+    frame.className = 'demo-frame'
+    frame.title = p.name + ' · aplicativo'
+    frame.allow = 'clipboard-write; microphone'
+    frame.referrerPolicy = 'strict-origin-when-cross-origin'
+    frame.src = source
+    if (p.id === 'projectchat') {
+      const invite = location.hash.match(
+        /^#projeto\/projectchat\/convite\/([a-f0-9]{64}\.[a-f0-9-]{36})$/,
+      )
+      if (invite) frame.src = source + '#join=' + invite[1]
+    }
+    const loading = document.createElement('div')
+    loading.className = 'app-loading'
+    loading.setAttribute('role', 'status')
+    loading.innerHTML =
+      '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Abrindo ' +
+      esc(p.name) +
+      '…'
+    frame.addEventListener('load', () => loading.remove(), { once: true })
+    area.append(loading, frame)
     return
   }
   const mount = document.createElement('div')
@@ -166,7 +176,7 @@ async function selectView(p, view) {
     if (signal.aborted) return
     mount.innerHTML =
       '<div class="tool"><h3>Não foi possível carregar esta experiência</h3><p>Confira sua conexão e tente abrir o projeto novamente.</p><button class="btn btn-blue" id="retry-demo">Tentar novamente</button></div>'
-    mount.querySelector('button').onclick = () => selectView(p, view)
+    mount.querySelector('button').onclick = () => selectView(p)
   }
 }
 function open(p) {
@@ -176,30 +186,19 @@ function open(p) {
   title.textContent = p.name
   document.querySelector('#demo-kind').textContent = p.mode
   const repo = p.repo
-      ? profile + p.repo
-      : profile + 'juanblack1.github.io/blob/main/' + p.source,
-    embed = p.url && !p.noFrame && p.id !== 'cinco'
-  const notes = {
-    squadscli:
-      'Esta versão executa o leitor de artefatos da CLI no navegador. A orquestração completa está no repositório.',
-    picker:
-      'O modo de teste usa o formatador original com os elementos desta página. A extensão completa está no repositório.',
-    pokemonplay:
-      'Explore a Pokédex no navegador. O launcher e as integrações com emuladores são aplicativos de Windows.',
-    projectchat:
-      'A conversa de teste usa dois perfis locais. O site original oferece autenticação e mensagens entre contas.',
-    chamados:
-      'A demonstração usa uma fila local. A aplicação original reúne os perfis de solicitante, analista e administrador.',
-    agentops:
-      'A consulta demonstrativa usa três artigos locais e revisão humana. A aplicação original reúne os agentes e as integrações da plataforma.',
-  }
-  body.innerHTML = `<div class="demo-intro"><p>${notes[p.id] || p.desc}</p><div class="demo-links"><a href="${repo}" target="_blank" rel="noopener">${icon('github')} Ver código</a>${p.url ? `<a href="${p.url}" target="_blank" rel="noopener">Abrir site original ${icon('upRight', true)}</a>` : ''}${p.extra ? `<a href="${p.extra[1]}" target="_blank" rel="noopener">${p.extra[0]} ${icon('upRight', true)}</a>` : ''}<button type="button" id="share-project">${icon('copy')} Copiar link</button><span class="status" role="status" id="share-status"></span></div></div>${embed ? '<div class="demo-tabs" role="group" aria-label="Versão do projeto"><button data-view="quick">Teste rápido</button><button data-view="original">Aplicação original</button></div>' : ''}<div class="demo-mount"></div>`
-  body
-    .querySelectorAll('[data-view]')
-    .forEach((b) => (b.onclick = () => selectView(p, b.dataset.view)))
+    ? profile + p.repo
+    : profile + 'juanblack1.github.io/blob/main/' + p.source
+  body.innerHTML = `<div class="player-tools"><span class="player-context">${esc(p.tech)}</span><div class="player-actions"><a class="btn btn-outline-secondary btn-sm" href="${repo}" target="_blank" rel="noopener">${icon('github')} Código</a>${p.extra ? `<a class="btn btn-outline-secondary btn-sm" href="${p.extra[1]}" target="_blank" rel="noopener">Windows ↗</a>` : ''}<button type="button" class="btn btn-outline-secondary btn-sm" id="share-project">${icon('copy')} Copiar link</button></div><span class="sr-only" role="status" id="share-status"></span></div><div class="demo-mount"></div>`
   const shareStatus = body.querySelector('#share-status')
   body.querySelector('#share-project').onclick = async () => {
-    const ok = await copy(location.href)
+    const ok = await copy(new URL('#projeto/' + p.id, location.href).href)
+    if (ok) {
+      const button = body.querySelector('#share-project')
+      button.textContent = 'Link copiado'
+      setTimeout(() => {
+        if (button.isConnected) button.innerHTML = icon('copy') + ' Copiar link'
+      }, 2000)
+    }
     shareStatus.textContent = ok
       ? 'Link copiado.'
       : 'Copie o endereço na barra do navegador.'
@@ -208,11 +207,16 @@ function open(p) {
   document.body.classList.add('has-project')
   title.focus({ preventScroll: true })
   body.scrollTop = 0
-  selectView(p, 'quick')
+  selectView(p)
 }
 function route() {
   const hash = location.hash.slice(1),
-    p = all.find((item) => hash === 'projeto/' + item.id)
+    p = all.find(
+      (item) =>
+        hash === 'projeto/' + item.id ||
+        (item.id === 'projectchat' &&
+          hash.startsWith('projeto/projectchat/convite/')),
+    )
   if (p) {
     open(p)
     return
@@ -229,16 +233,15 @@ function route() {
   }
 }
 function close() {
-  if (history.state?.portfolioDialog) {
-    history.back()
-    return
-  }
   const target = experiments.some((p) => p.id === activeId)
     ? 'laboratorio'
     : 'projetos'
-  history.replaceState(null, '', '#' + target)
+  const origin = history.state?.fromPortfolio
+  const trigger = lastTrigger
+  history.replaceState(null, '', origin || '#' + target)
   route()
-  document.querySelector('#' + target)?.scrollIntoView()
+  if (trigger?.isConnected) trigger.scrollIntoView({ block: 'nearest' })
+  else document.querySelector('#' + target)?.scrollIntoView()
 }
 document.addEventListener('click', (e) => {
   const link = e.target.closest('a[href^="#projeto/"]')
@@ -254,7 +257,11 @@ document.addEventListener('click', (e) => {
     return
   e.preventDefault()
   lastTrigger = link
-  history.pushState({ portfolioDialog: true }, '', link.getAttribute('href'))
+  history.pushState(
+    { fromPortfolio: location.hash || location.pathname },
+    '',
+    link.getAttribute('href'),
+  )
   route()
 })
 dialog.addEventListener('cancel', (e) => {

@@ -1,0 +1,13 @@
+#__next [class~='h-[100vh]'] {
+  height: 100%;
+  min-height: 0;
+}
+#__next [class~='h-[80vh]'] {
+  height: auto;
+  min-height: 0;
+  flex: 1;
+}
+#__next .h-screen .h-screen {
+  height: 100%;
+  min-height: 0;
+}
