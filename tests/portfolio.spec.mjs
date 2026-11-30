@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 test('o projeto de abertura funciona e devolve o foco à capa', async ({ page }) => {
   await page.goto('/')
-  const feature = page.getByRole('link', { name: 'Experimentar o Atlas de Rotas' })
+  const feature = page.locator('.cover-caption').getByRole('link', { name: 'Testar Atlas de Rotas' })
   await feature.click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await expect(page.locator('#demo-title')).toHaveText('Atlas de Rotas')

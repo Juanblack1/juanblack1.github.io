@@ -42,7 +42,7 @@
     <link rel="stylesheet" href="./showcase.css?v=atelier-1" />
     <link rel="stylesheet" href="./portfolio.css?v=formas-3d" />
     <link rel="stylesheet" href="./orbit.css?v=1" />
-    <link rel="stylesheet" href="./editorial.css?v=1" />
+    <link rel="stylesheet" href="./editorial.css?v=atlas-3d" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -58,6 +58,7 @@
     </script>
     <script type="module" src="./app.js?v=editorial-1"></script>
     <script type="module" src="./hero-scene.js?v=laboratorio-2"></script>
+    <script type="module" src="./atlas-cover.js"></script>
   </head>
   <body id="inicio">
     <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -96,6 +97,40 @@
             <h1 id="profile-title">
               Juan <em>Veronez<span>.</span></em>
             </h1>
+          </div>
+          <article class="cover-project" aria-labelledby="atlas-title">
+            <div
+              class="cover-art"
+              role="group"
+              aria-label="Maquete do Atlas de Rotas"
+            >
+              <img
+                src="./assets/atlas-maquete.webp"
+                alt="Maquete azul de uma cidade com um trajeto laranja ligando as paradas."
+                width="1250"
+                height="833"
+                fetchpriority="high"
+              />
+              <canvas aria-hidden="true"></canvas>
+              <span class="atlas-hint" aria-hidden="true"></span>
+              <span id="atlas-controls" class="sr-only"
+                >Na cena interativa, mova o ponteiro, arraste na horizontal ou
+                use as setas para girar. A tecla Home restaura a vista
+                inicial.</span
+              >
+            </div>
+            <div class="cover-caption">
+              <div>
+                <span>Laboratório de logística</span>
+                <h2 id="atlas-title">Atlas de Rotas</h2>
+                <p>Escolha as paradas e compare dois percursos.</p>
+              </div>
+              <a class="cover-go" href="#projeto/atlas-de-rotas"
+                >Testar Atlas de Rotas <i data-icon="upRight"></i
+              ></a>
+            </div>
+          </article>
+          <div class="cover-info">
             <p class="cover-lead">
               Desenvolvo aplicações de logística e comércio eletrônico, da
               interface ao banco de dados. Também integro IA ao dia a dia de
@@ -114,31 +149,6 @@
               ></a>
             </div>
           </div>
-          <a
-            class="cover-project"
-            href="#projeto/atlas-de-rotas"
-            aria-label="Experimentar o Atlas de Rotas"
-          >
-            <div class="cover-art">
-              <img
-                src="./assets/atlas.webp"
-                alt="Maquete azul de uma cidade com um trajeto laranja ligando as paradas."
-                width="1250"
-                height="833"
-                fetchpriority="high"
-              />
-            </div>
-            <div class="cover-caption">
-              <div>
-                <span>Laboratório de logística</span>
-                <h2>Atlas de Rotas</h2>
-                <p>Escolha as paradas e compare dois percursos.</p>
-              </div>
-              <span class="cover-go" aria-hidden="true"
-                ><i data-icon="upRight"></i
-              ></span>
-            </div>
-          </a>
         </div>
         <div class="measure cover-details">
           <div>
