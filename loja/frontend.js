@@ -19,6 +19,25 @@ function boot(hydrate) {
   template.content
     .querySelectorAll('script,base,meta,link,iframe,object,embed')
     .forEach((el) => el.remove())
+  if (payload.state) {
+    // Purchase controls are bound to the live cart by hydrateCommerce.
+    // Keep authored navigation and the slots, and discard unbound mock controls.
+    for (const el of template.content.querySelectorAll(
+      'button,input,select,textarea,a',
+    )) {
+      if (['home', 'cart'].includes(el.dataset.shopAction)) continue
+      if (
+        el.querySelector('*') &&
+        [...el.children].some((child) => child.localName.startsWith('shop-'))
+      ) {
+        el.replaceWith(...el.childNodes)
+      } else if (!(
+        el.localName === 'a' && el.getAttribute('href')?.startsWith('#')
+      )) {
+        el.remove()
+      }
+    }
+  }
   root.append(template.content)
   for (const el of root.querySelectorAll('[data-brand]'))
     el.textContent = payload.brand

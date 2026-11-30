@@ -1,6 +1,6 @@
 import { read, save, request, visitorState, ink } from './client.js?v=studio4'
 import { priceTotals } from './pricing.js'
-import { renderFrontend, renderShopPage } from './frontend.js?v=flow1'
+import { renderFrontend, renderShopPage } from './frontend.js?v=flow4'
 const $ = (s) => document.querySelector(s)
 const money = (n) =>
   (n / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -471,7 +471,9 @@ async function submitOrder(e) {
     announce(err.message)
   } finally {
     pending = false
-    for (const submit of document.querySelectorAll('#checkout button, #confirm-reviewed')) {
+    for (const submit of document.querySelectorAll(
+      '#checkout button, #confirm-reviewed',
+    )) {
       submit.disabled = false
       submit.textContent = 'Confirmar pedido de teste'
     }
