@@ -27,6 +27,7 @@ for (const fallback of [false, true]) {
       await expect(canvas).toBeVisible()
       if (fallback)
         await expect(stage).toHaveAttribute('data-renderer', 'canvas')
+      await page.getByRole('button', { name: /Estúdio de formas/ }).click()
       const box = await stage.boundingBox()
       await page.mouse.move(box.x + box.width * 0.15, box.y + box.height * 0.25)
       await page.waitForTimeout(700)
@@ -34,7 +35,8 @@ for (const fallback of [false, true]) {
       await page.mouse.move(box.x + box.width * 0.86, box.y + box.height * 0.78)
       await expect.poll(() => signature(canvas)).not.toBe(left)
       await page
-        .getByRole('link', { name: 'Estúdio de formas', exact: true })
+        .locator('.orbit-dock')
+        .getByRole('link', { name: 'Testar Estúdio de formas', exact: true })
         .click()
       await expect(page.locator('dialog .studio-view canvas')).toBeVisible()
     },
@@ -93,10 +95,62 @@ test('movimento reduzido mantém a cena estável e permite girar com as setas', 
   const stage = page.locator('.forms-stage[data-renderer]'),
     canvas = stage.locator('canvas')
   await expect(canvas).toBeVisible()
-  const before = await signature(canvas)
+  // Compare sampled colors so compositor rounding cannot be mistaken for motion.
+  async function sample() {
+    const png = (await canvas.screenshot()).toString('base64')
+    return page.evaluate(async (encoded) => {
+      const img = new Image()
+      img.src = 'data:image/png;base64,' + encoded
+      await img.decode()
+      const thumbnail = new OffscreenCanvas(64, 40).getContext('2d')
+      thumbnail.drawImage(img, 0, 0, 64, 40)
+      return Array.from(thumbnail.getImageData(0, 0, 64, 40).data)
+    }, png)
+  }
+  const before = await sample()
+  async function difference() {
+    const now = await sample()
+    return (
+      now.reduce((sum, value, i) => sum + Math.abs(value - before[i]), 0) /
+      now.length
+    )
+  }
   await stage.hover()
-  expect(await signature(canvas)).toBe(before)
+  expect(await difference()).toBeLessThan(0.2)
   await stage.focus()
   await page.keyboard.press('ArrowRight')
-  await expect.poll(() => signature(canvas)).not.toBe(before)
+  await expect.poll(difference).toBeGreaterThan(0.4)
+})
+
+test('cada destino abre seu aplicativo e devolve o foco ao visitante', async ({
+  page,
+}) => {
+  await page.goto('/')
+  for (const [name, id] of [
+    ['Atlas de Rotas', 'atlas-de-rotas'],
+    ['ProjectChat', 'projectchat'],
+    ['Estúdio de formas', 'estudio-de-formas'],
+  ]) {
+    const choice = page
+      .locator('.destination-picker')
+      .getByRole('button', { name: new RegExp(name) })
+    await choice.click()
+    await expect(choice).toHaveAttribute('aria-pressed', 'true')
+    const enter = page.locator('.orbit-dock').getByRole('link', {
+      name: 'Testar ' + name,
+      exact: true,
+    })
+    await expect(enter).toHaveAttribute('href', '#projeto/' + id)
+    await enter.click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect(
+      page
+        .getByRole('dialog')
+        .getByRole('heading', { name, exact: true })
+        .first(),
+    ).toBeVisible()
+    await page.getByRole('button', { name: 'Voltar ao portfólio' }).click()
+    await expect(page.getByRole('dialog')).not.toBeVisible()
+    await expect(enter).toBeFocused()
+  }
 })

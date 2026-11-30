@@ -1,0 +1,288 @@
+.mast {
+  background: #0a0e19;
+  border-color: #ffffff1c;
+}
+.opening {
+  position: relative;
+  isolation: isolate;
+  background: #090e1a;
+  color: #fcf5e9;
+}
+.universe-sky {
+  position: absolute;
+  z-index: -2;
+  inset: -12px;
+  background:
+    linear-gradient(90deg, rgba(7, 11, 21, 0.47), transparent 58%),
+    url('./assets/orbita-nebulosa.webp') 50% 52% / cover;
+  transform: translate3d(var(--sky-x, 0px), var(--sky-y, 0px), 0);
+  pointer-events: none;
+}
+.opening::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(0deg, #090d18db 0, transparent 32%);
+}
+.opening-grid {
+  grid-template-columns: 0.79fr 1.21fr;
+  min-height: clamp(470px, calc(100svh - 218px), 700px);
+  column-gap: 0;
+  padding-block: 22px;
+}
+.opening-text {
+  align-self: center;
+}
+.opening .kicker {
+  color: #e7c8af;
+  font: 500 11px/1.4 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.opening .line-accent {
+  width: 24px;
+  background: #e9ad80;
+}
+.opening h1 {
+  font-size: clamp(88px, 8.6vw, 140px);
+  line-height: 0.83;
+  margin: 31px 0 23px;
+  letter-spacing: -0.08em;
+  color: #fbf5e9;
+}
+.opening h1 em {
+  color: #f2c1a0;
+  line-height: 0.98;
+}
+.opening h1 em span {
+  color: #ff995e;
+}
+.opening-lead {
+  max-width: 35ch;
+  color: #d3d5df;
+  font-size: clamp(16px, 1.34vw, 20px);
+  line-height: 1.52;
+}
+.opening-actions {
+  margin-top: 26px;
+  gap: 24px;
+}
+.opening .primary-action {
+  border-radius: 30px;
+  padding-inline: 22px;
+  background: #f5d4b4;
+  color: #211812;
+}
+.opening .primary-action:hover {
+  background: #ffe6d1;
+}
+.sculpture {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  align-self: center;
+}
+.sculpture::before {
+  display: none;
+}
+.forms-stage {
+  width: 108%;
+  height: auto;
+  aspect-ratio: 1.53;
+  max-height: 610px;
+  max-width: none;
+}
+.sculpture .motion-cue {
+  position: absolute;
+  inset: auto 0 0 auto;
+  color: #c8c6cd;
+  font-size: 10px;
+  letter-spacing: 0.025em;
+  display: none;
+}
+.sculpture .motion-cue::before {
+  content: '↔';
+  color: #f0c4a5;
+  margin-right: 8px;
+}
+.orbit-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  border-top: 1px solid #c8d3e046;
+  padding-block: 20px 26px;
+  position: relative;
+}
+.destination-picker {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.destination-picker button {
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #d1d1d6;
+  text-align: left;
+  line-height: 1.22;
+  font: 600 15px/1.25 var(--sans);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 10px 16px 10px 9px;
+  cursor: pointer;
+}
+.destination-picker button small {
+  display: block;
+  font: 400 10px/1.45 var(--mono);
+  color: #b7b8c4;
+  margin-bottom: 3px;
+}
+.destination-picker button img {
+  width: 54px;
+  height: 47px;
+  object-fit: contain;
+}
+.destination-picker button[aria-pressed='true'] {
+  border-color: #efc8aa80;
+  background: #dec6ae12;
+  color: #fff1e0;
+}
+.destination-picker button:hover {
+  background: #ffffff0e;
+}
+.enter-world {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #ffdab9;
+  font-size: 14px;
+  font-weight: 650;
+  padding: 12px 0;
+  white-space: nowrap;
+}
+.enter-world:hover {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.enter-world .icon {
+  width: 19px;
+  height: 19px;
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  .opening-grid {
+    grid-template-columns: 0.8fr 1.2fr;
+  }
+  .opening h1 {
+    font-size: clamp(80px, 11vw, 105px);
+  }
+  .destination-picker {
+    gap: 2px;
+  }
+  .destination-picker button {
+    font-size: 13px;
+    gap: 4px;
+    padding: 7px 8px 7px 4px;
+  }
+  .destination-picker button img {
+    width: 41px;
+  }
+  .orbit-dock {
+    gap: 8px;
+  }
+  .enter-world {
+    font-size: 13px;
+  }
+}
+@media (max-width: 700px) {
+  .opening-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    min-height: 0;
+    padding-block: 32px 8px;
+  }
+  .opening h1 {
+    font-size: clamp(65px, 13.4vw, 95px);
+    margin: 16px 0 14px;
+    line-height: 1;
+  }
+  .opening h1 br {
+    display: none;
+  }
+  .opening h1 em {
+    margin-left: 0.11em;
+  }
+  .opening .kicker {
+    font-size: 9px;
+  }
+  .opening-lead {
+    font-size: 15px;
+    max-width: 39ch;
+  }
+  .opening-actions {
+    margin-top: 16px;
+    gap: 20px;
+  }
+  .opening .primary-action {
+    min-height: 42px;
+    padding: 10px 15px;
+  }
+  .sculpture {
+    width: 100%;
+    height: auto;
+  }
+  .forms-stage {
+    width: min(104%, 520px);
+    height: auto;
+    aspect-ratio: 1.64;
+    max-height: 300px;
+  }
+  .sculpture .motion-cue {
+    inset: auto 0 -1px auto;
+    font-size: 9px;
+    padding: 2px;
+  }
+  .orbit-dock {
+    display: grid;
+    grid-template-columns: 1fr;
+    padding: 12px 0 10px;
+    gap: 2px;
+  }
+  .destination-picker {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .destination-picker button {
+    min-width: 0;
+    justify-content: center;
+    align-content: center;
+    text-align: center;
+    flex-direction: column;
+    gap: 1px;
+    padding: 4px 2px 6px;
+    font-size: clamp(11px, 2.7vw, 15px);
+  }
+  .destination-picker button img {
+    height: 31px;
+    width: 46px;
+  }
+  .destination-picker button small {
+    display: none;
+  }
+  .enter-world {
+    justify-self: end;
+    font-size: 13px;
+    min-height: 44px;
+  }
+}
+@media (max-width: 360px) {
+  .opening h1 {
+    font-size: 18vw;
+  }
+}

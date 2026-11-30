@@ -25,7 +25,7 @@
     />
     <meta
       property="og:image:alt"
-      content="Portfólio de Juan Veronez com cinco formas geométricas em 3D"
+      content="Portfólio de Juan Veronez com um planeta de anéis dourados e três projetos interativos"
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://juanblack1.github.io/" />
@@ -41,6 +41,7 @@
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./showcase.css?v=atelier-1" />
     <link rel="stylesheet" href="./portfolio.css?v=formas-3d" />
+    <link rel="stylesheet" href="./orbit.css?v=1" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -55,7 +56,7 @@
       }
     </script>
     <script type="module" src="./app.js?v=atelier-1"></script>
-    <script type="module" src="./hero-scene.js"></script>
+    <script type="module" src="./hero-scene.js?v=orbit-1"></script>
   </head>
   <body id="inicio">
     <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -86,57 +87,75 @@
     </header>
     <main id="conteudo">
       <section class="opening" aria-label="Apresentação de Juan Veronez">
+        <div class="universe-sky" aria-hidden="true"></div>
         <div class="measure opening-grid">
-          <div class="opening-text" data-enter>
+          <div class="opening-text">
             <p class="kicker">
               <span class="line-accent"></span> Desenvolvedor full stack
             </p>
-            <h1>Software<br /><em>em prática.</em></h1>
+            <h1>
+              Juan<br /><em>Veronez<span>.</span></em>
+            </h1>
             <p class="opening-lead">
-              Sou Juan Veronez. Crio aplicações para organizar entregas,
-              conectar pessoas e simplificar o atendimento.
+              Crio software para quem precisa planejar rotas, conectar equipes e
+              dar vida a ideias.
             </p>
             <div class="opening-actions">
               <a class="primary-action" href="#projetos"
-                >Explorar projetos <i data-icon="down"></i></a
-              ><a class="quiet-action" href="#sobre"
+                >Explorar projetos <i data-icon="down"></i
+              ></a>
+              <a class="quiet-action" href="#sobre"
                 >Sobre mim <i data-icon="upRight"></i
               ></a>
             </div>
           </div>
-          <div class="sculpture" data-enter>
+          <div class="sculpture">
             <div
               class="forms-stage"
               tabindex="0"
               role="group"
-              aria-label="Cinco formas em 3D. Mova o ponteiro, arraste na horizontal ou use as setas para girar a composição."
+              aria-label="Planeta com anéis. Mova o ponteiro, arraste ou use as setas para girar."
             >
               <img
                 class="forms-poster"
-                src="./assets/formas-espaciais.webp"
-                width="900"
-                height="825"
-                alt="Anel de cobre, placas de marfim, cristal azul, esfera de prata e medalha dourada"
+                src="./assets/orbita-atlas-cena.webp"
+                width="1200"
+                height="790"
+                alt="Planeta de faixas douradas, com anéis de poeira e duas luas."
                 fetchpriority="high"
               />
             </div>
             <span class="motion-cue" aria-hidden="true"
-              ><span class="cursor-cue">Mova o cursor para girar</span
+              ><span class="cursor-cue">Mova o mouse para girar</span
               ><span class="touch-cue">Arraste para girar</span
               ><span class="key-cue">Use as setas para girar</span></span
             >
-            <a class="sculpture-action" href="#projeto/estudio-de-formas"
-              >Estúdio de formas <i data-icon="upRight"></i
-            ></a>
           </div>
         </div>
-        <div class="measure opening-foot">
-          <span><i data-icon="pin"></i> Jaboticabal, SP</span
-          ><a
-            href="https://github.com/Juanblack1"
-            target="_blank"
-            rel="noopener"
-            >GitHub <i data-icon="upRight"></i
+        <div class="measure orbit-dock">
+          <div
+            class="destination-picker"
+            role="group"
+            aria-label="Projetos em órbita"
+          >
+            <button type="button" data-destination="0" aria-pressed="true">
+              <img src="./assets/orbita-atlas-cena-mini.webp" alt="" /><span
+                ><small>Logística</small>Atlas de Rotas</span
+              >
+            </button>
+            <button type="button" data-destination="1" aria-pressed="false">
+              <img src="./assets/orbita-chat-cena-mini.webp" alt="" /><span
+                ><small>Comunicação</small>ProjectChat</span
+              >
+            </button>
+            <button type="button" data-destination="2" aria-pressed="false">
+              <img src="./assets/formas-espaciais-mini.webp" alt="" /><span
+                ><small>Criação 3D</small>Estúdio de formas</span
+              >
+            </button>
+          </div>
+          <a class="enter-world" id="enter-world" href="#projeto/atlas-de-rotas"
+            ><span>Testar Atlas de Rotas</span> <i data-icon="upRight"></i
           ></a>
         </div>
       </section>

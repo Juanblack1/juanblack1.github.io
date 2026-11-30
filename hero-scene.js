@@ -1,3 +1,4 @@
+import { makeWorldRenderer, worlds } from './orbits.js'
 import {
   BoxGeometry,
   Euler,
@@ -237,6 +238,9 @@ function gpu(canvas, scene) {
     }
   gl.enable(gl.DEPTH_TEST)
   return (parts, projection, x, y) => {
+    gl.useProgram(program)
+    gl.enable(gl.DEPTH_TEST)
+    attributes.forEach((i) => gl.enableVertexAttribArray(i))
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.clearColor(0, 0, 0, 0)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
@@ -373,8 +377,61 @@ function start() {
     previous = 0,
     visible = true,
     lost = false
+  let arrival = performance.now()
+  let tick = 0
+  let destination = 0
+  let drawWorld
+  function prepareWorlds() {
+    try {
+      drawWorld = makeWorldRenderer(live, mode, schedule)
+    } catch {
+      drawWorld = null
+    }
+  }
+  prepareWorlds()
+  const poster = stage.querySelector('img')
+  const enter = document.querySelector('#enter-world')
+  const choices = [...hero.querySelectorAll('[data-destination]')]
+  for (const [index, button] of choices.entries()) {
+    button.addEventListener('click', () => {
+      if (index === destination) return
+      destination = index
+      arrival = performance.now()
+      const world = worlds[index]
+      choices.forEach((choice, i) =>
+        choice.setAttribute('aria-pressed', String(i === index)),
+      )
+      poster.src = './assets/' + world.image + '.webp'
+      poster.alt = world.description
+      stage.setAttribute(
+        'aria-label',
+        world.description +
+          ' Mova o ponteiro, arraste ou use as setas para girar.',
+      )
+      stage.removeAttribute('data-renderer')
+      enter.href = '#projeto/' + world.id
+      enter.querySelector('span').textContent = 'Testar ' + world.title
+      if (!reduced.matches) {
+        stage.getAnimations().forEach((animation) => animation.cancel())
+        stage.animate(
+          [
+            { opacity: 0.14, transform: 'translateX(12px) scale(.965)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: 420, easing: 'ease-out' },
+        )
+      }
+      schedule()
+    })
+  }
   const clamp = (v) => Math.max(-1, Math.min(1, v))
-  function paint() {
+  function paint(phase) {
+    hero.style.setProperty('--sky-x', (x * 9).toFixed(2) + 'px')
+    hero.style.setProperty('--sky-y', (-y * 6).toFixed(2) + 'px')
+    if (destination < 2) {
+      if (drawWorld?.(destination, x, y, phase)) stage.dataset.renderer = mode
+      return
+    }
     const w = live.width,
       h = live.height,
       aspect = w / h
@@ -414,7 +471,13 @@ function start() {
   }
   function frame(time) {
     raf = 0
-    if (!visible || document.hidden || lost) return
+    if (
+      !visible ||
+      document.hidden ||
+      lost ||
+      document.body.classList.contains('has-project')
+    )
+      return
     const step = reduced.matches
       ? 1
       : 1 - Math.exp(-Math.min(60, time - previous || 16) / 72)
@@ -426,10 +489,20 @@ function start() {
       x = tx
       y = ty
     }
-    paint()
+    const elapsed = Math.min(1, Math.max(0, (time - arrival) / 3400))
+    const phase = reduced.matches ? 0 : 3.4 * (1 - (1 - elapsed) ** 2)
+    paint(phase)
     if (!settled) raf = requestAnimationFrame(frame)
+    else if (
+      destination < 2 &&
+      mode === 'webgl' &&
+      !reduced.matches &&
+      elapsed < 1
+    )
+      tick = setTimeout(schedule, 50)
   }
   function schedule() {
+    clearTimeout(tick)
     if (!raf && visible && !document.hidden && !lost)
       raf = requestAnimationFrame(frame)
   }
@@ -455,6 +528,10 @@ function start() {
       raf = 0
     }
   }).observe(hero)
+  new MutationObserver(schedule).observe(document.body, {
+    attributes: true,
+    attributeFilter: ['class'],
+  })
   document.addEventListener('visibilitychange', schedule)
   let touch = null
   hero.addEventListener('pointermove', (e) => {
@@ -513,6 +590,7 @@ function start() {
   })
   live.addEventListener('webglcontextrestored', () => {
     render = gpu(live, scene)
+    prepareWorlds()
     lost = false
     resize()
   })
