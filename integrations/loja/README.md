@@ -6,6 +6,10 @@ A vitrine oferece seis produtos fictícios. Cada visitante recebe um estoque pr�
 
 O assistente consulta o CLI Proxy API da VJHTECH com o catálogo, a sacola, o último pedido e até três trocas anteriores. A chave fica no servidor. O visitante tem 12 perguntas de até 600 caracteres por dia UTC. Há limites adicionais por rede e para a loja inteira. A API reserva a cota antes da inferência, devolve a mensagem se o provedor falhar e reconhece reenvios com o mesmo identificador. Consultar o catálogo e operar pedidos dispensa a IA.
 
+## Ateliê do Lojista
+
+O [painel do lojista](https://juanblack1.github.io/#projeto/atelie-do-lojista) e a vitrine compartilham a sessão anônima deste navegador e a cota diária de 12 mensagens. O visitante descreve uma mudança, confere os valores na prévia e escolhe aplicar ou descartar. A IA pode alterar identidade, cores, layout, produto em destaque, catálogo de até 18 itens, estoque, cupom, desconto, entrega e retirada. O editor oferece seis imagens de produto. A configuração aplicada é versionada no SQLite; cada sessão tem uma loja independente. O lojista pode liberar ou cancelar pedidos confirmados.
+
 ## Executar localmente
 
 A partir da raiz do repositório, inicie os dois processos em terminais separados:

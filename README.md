@@ -6,6 +6,8 @@ Portfólio em português com um catálogo pesquisável, quatro ferramentas autor
 
 A [Órbita Supply](https://juanblack1.github.io/#projeto/orbita-supply) integra uma loja fictícia com o assistente de compras da VJHTECH. A cota da IA, o estoque e os pedidos simulados são validados no servidor. [Código e execução da loja](integrations/loja/README.md).
 
+O [Ateliê do Lojista](https://juanblack1.github.io/#projeto/atelie-do-lojista) permite personalizar a vitrine e as condições de venda com IA. O catálogo inclui também o [site da VJHTECH](https://vjhtech.com.br/) e o [VJH Ofertas](https://ofertas.vjhtech.com.br/).
+
 ## Executar em casa
 
 Na pasta que contém `index.html`, execute `python -m http.server 4178` ou `py -m http.server 4178` no Windows. Abra [o endereço local](http://localhost:4178). O site utiliza módulos JavaScript nativos. Os arquivos não precisam de compilação. Abrir o HTML diretamente por `file://` impede o carregamento de módulos em navegadores modernos.

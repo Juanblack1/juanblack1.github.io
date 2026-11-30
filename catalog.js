@@ -1,6 +1,18 @@
 export const profile = 'https://github.com/Juanblack1/'
 export const projects = [
   {
+    id: 'atelie-do-lojista',
+    name: 'Ateliê do Lojista',
+    group: 'IA e automação',
+    tech: 'IA VJHTECH · Python · SQLite',
+    desc: 'Configure sua loja por conversa. Revise a vitrine, ajuste o catálogo, os cupons e o frete e acompanhe os pedidos de teste.',
+    embed: './lojista/',
+    source: 'lojista',
+    image: 'atelie-do-lojista',
+    color: '#d6debc',
+    mode: 'Painel do lojista · homologação',
+  },
+  {
     id: 'orbita-supply',
     name: 'Órbita Supply',
     group: 'IA e automação',
@@ -11,6 +23,28 @@ export const projects = [
     image: 'orbita-supply',
     color: '#e4e8d7',
     mode: 'Loja de homologação · acesso livre',
+  },
+  {
+    id: 'vjhtech',
+    name: 'VJHTECH',
+    group: 'Aplicações',
+    tech: 'Plataforma de e-commerce',
+    desc: 'Conheça a plataforma para criar uma loja online, explore templates e veja como funciona a gestão de produtos, estoque e pedidos.',
+    official: 'https://vjhtech.com.br/',
+    image: 'vjhtech-site',
+    color: '#e4dbcd',
+    mode: 'Site oficial',
+  },
+  {
+    id: 'vjh-ofertas',
+    name: 'VJH Ofertas',
+    group: 'Aplicações',
+    tech: 'Ofertas · Cupons · Radar de preços',
+    desc: 'Busque produtos e cupons de lojas parceiras e explore o Radar de preços e os canais de ofertas.',
+    official: 'https://ofertas.vjhtech.com.br/',
+    image: 'vjh-ofertas',
+    color: '#dadeec',
+    mode: 'Site oficial',
   },
   {
     id: 'projectchat',

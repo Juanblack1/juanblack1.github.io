@@ -38,7 +38,7 @@ test('a imagem de cada card respeita o espaço do texto com busca e filtros', as
   for (const width of [320, 390, 550, 660, 700, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 })
     await page.getByRole('button', { name: 'Todos', exact: true }).click()
-    await expect(page.locator('.project-card')).toHaveCount(11)
+    await expect(page.locator('.project-card')).toHaveCount(14)
     await assertSeparateAreas(page)
     if (width > 550) {
       const cards = await page

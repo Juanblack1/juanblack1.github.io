@@ -1,4 +1,4 @@
-import { projects, experiments, profile } from './catalog.js?v=orbita-supply-1'
+import { projects, experiments, profile } from './catalog.js?v=atelie-1'
 import { icons, icon, fold, esc, copy } from './ui.js'
 import { graphic } from './labs/graphics.js'
 
@@ -13,7 +13,7 @@ function projectCard(project, featured) {
     ? '<span class="work-open">Abrir aplicativo ' + icon('upRight') + '</span>'
     : '<span class="row-open" aria-hidden="true">' + icon('upRight') + '</span>'
   const file = project.id === 'hellen' ? 'hellen-screen' : project.image
-  return `<a class="project-card ${featured ? 'work-feature' : 'work-row'}" href="#projeto/${project.id}" aria-label="Testar ${esc(project.name)}" style="--mat:${project.color}"><div class="work-picture"><img loading="lazy" src="./assets/${file}.webp" alt="" width="900" height="550"></div><div class="work-name"><span class="work-meta">${esc(featured ? project.group : project.tech)}</span><h3>${esc(project.name)}</h3></div><p class="work-desc">${esc(project.desc)}</p>${action}</a>`
+  return `<a class="project-card ${featured ? 'work-feature' : 'work-row'}" href="${project.official || '#projeto/' + project.id}" ${project.official ? 'target="_blank" rel="noopener"' : ''} aria-label="${project.official ? 'Abrir site oficial de' : 'Testar'} ${esc(project.name)}${project.official ? ' (nova aba)' : ''}"  style="--mat:${project.color}"><div class="work-picture"><img loading="lazy" src="./assets/${file}.webp" alt="" width="900" height="550"></div><div class="work-name"><span class="work-meta">${esc(featured ? project.group : project.tech)}</span><h3>${esc(project.name)}</h3></div><p class="work-desc">${esc(project.desc)}</p>${action}</a>`
 }
 function renderCatalog() {
   const term = fold(search.value.trim())
@@ -136,6 +136,10 @@ async function selectView(p) {
   area.replaceChildren()
   const source = p.embed || (p.url && p.id !== 'cinco' ? p.url : null)
   dialog.classList.toggle('app-player', Boolean(source))
+  if (p.official) {
+    area.innerHTML = `<div class="tool"><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><a class="btn btn-blue" href="${esc(p.official)}" target="_blank" rel="noopener">Visitar site oficial ↗</a></div>`
+    return
+  }
   if (source) {
     const frame = document.createElement('iframe')
     frame.className = 'demo-frame'
@@ -201,7 +205,7 @@ function open(p) {
   const repo = p.repo
     ? profile + p.repo
     : profile + 'juanblack1.github.io/blob/main/' + p.source
-  body.innerHTML = `<div class="player-tools"><span class="player-context">${esc(p.tech)}</span><div class="player-actions"><a class="btn btn-outline-secondary btn-sm" href="${repo}" target="_blank" rel="noopener">${icon('github')} Código</a>${p.extra ? `<a class="btn btn-outline-secondary btn-sm" href="${p.extra[1]}" target="_blank" rel="noopener">Windows ↗</a>` : ''}<button type="button" class="btn btn-outline-secondary btn-sm" id="share-project">${icon('copy')} Copiar link</button></div><span class="sr-only" role="status" id="share-status"></span></div><div class="demo-mount"></div>`
+  body.innerHTML = `<div class="player-tools"><span class="player-context">${esc(p.tech)}</span><div class="player-actions"><a class="btn btn-outline-secondary btn-sm" href="${p.official || repo}" target="_blank" rel="noopener">${p.official ? 'Site oficial ↗' : icon('github') + ' Código'}</a>${p.extra ? `<a class="btn btn-outline-secondary btn-sm" href="${p.extra[1]}" target="_blank" rel="noopener">Windows ↗</a>` : ''}<button type="button" class="btn btn-outline-secondary btn-sm" id="share-project">${icon('copy')} Copiar link</button></div><span class="sr-only" role="status" id="share-status"></span></div><div class="demo-mount"></div>`
   const shareStatus = body.querySelector('#share-status')
   body.querySelector('#share-project').onclick = async () => {
     const ok = await copy(new URL('#projeto/' + p.id, location.href).href)

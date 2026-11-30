@@ -72,6 +72,57 @@ class StoreTests(unittest.TestCase):
             server.update_order(db, self.visitor, {"id": o["id"], "action": "cancelar"})
             self.assertEqual(server.stock(server.records(db, self.visitor))["eixo"], 8)
 
+    def test_merchant_proposal_is_private_and_requires_application(self):
+        payload = {
+            "version": 0,
+            "requestId": str(uuid.uuid4()),
+            "question": "Mude a loja para Casa Solar.",
+        }
+        with patch.object(
+            server,
+            "complete",
+            return_value='{"changes":{"brand":"Casa Solar"},"products":[],"message":"Nome atualizado na prévia."}',
+        ):
+            proposal = server.chat(self.visitor, self.net, payload, editing=True)
+            replay = server.chat(self.visitor, self.net, payload, editing=True)
+            self.assertEqual(proposal, replay)
+        with closing(server.connect()) as db, db:
+            before = server.state(db, self.visitor, self.net)
+            self.assertEqual(before["shop"]["version"], 0)
+            self.assertFalse(before["history"])
+            self.assertEqual(before["quota"]["remaining"], 11)
+            server.merchant.save(db, self.visitor, 0, proposal["config"])
+            self.assertEqual(
+                server.state(db, self.visitor, self.net)["shop"]["config"]["brand"],
+                "Casa Solar",
+            )
+            self.assertEqual(
+                server.state(db, "outro", self.net)["shop"]["config"]["brand"],
+                "Órbita Supply",
+            )
+
+    def test_invalid_merchant_response_refunds_prompt(self):
+        with (
+            patch.object(
+                server,
+                "complete",
+                return_value='{"changes":{"accent":"x"},"products":[]}',
+            ),
+            self.assertRaises(server.Problem),
+        ):
+            server.chat(
+                self.visitor,
+                self.net,
+                {
+                    "version": 0,
+                    "requestId": str(uuid.uuid4()),
+                    "question": "Use cores claras.",
+                },
+                editing=True,
+            )
+        with closing(server.connect()) as db:
+            self.assertEqual(server.budget(db, self.visitor, self.net)["remaining"], 12)
+
 
 if __name__ == "__main__":
     unittest.main()

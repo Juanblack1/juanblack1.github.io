@@ -1,6 +1,4 @@
-const API = ['localhost', '127.0.0.1'].includes(location.hostname)
-  ? 'http://127.0.0.1:4179/portfolio/loja-lab/'
-  : 'https://api.vjhtech.com.br/portfolio/loja-lab/'
+import { read, save, request, visitorState, ink } from './client.js'
 const $ = (s) => document.querySelector(s)
 const money = (n) =>
   (n / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -12,21 +10,6 @@ const safe = (s) =>
         c
       ],
   )
-const prefix = 'orbita.supply.1.'
-const cache = new Map()
-function read(key) {
-  try {
-    return localStorage.getItem(prefix + key) ?? cache.get(key)
-  } catch {
-    return cache.get(key)
-  }
-}
-function save(key, value) {
-  cache.set(key, value)
-  try {
-    localStorage.setItem(prefix + key, value)
-  } catch {}
-}
 function stored(key, initial) {
   try {
     return JSON.parse(read(key)) ?? initial
@@ -55,56 +38,24 @@ function announce(message) {
   node.textContent = message
   node.className = message ? 'notice-live' : ''
 }
-async function api(route, body, auth = token) {
-  const headers = {}
-  if (auth) headers.Authorization = 'Bearer ' + auth
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
-  let response
+async function api(route, body) {
   try {
-    response = await fetch(API + route, {
-      method: body === undefined ? 'GET' : 'POST',
-      headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(52000),
-      credentials: 'omit',
-    })
-  } catch {
-    throw Error(
-      'Não foi possível confirmar a resposta do servidor. Confira a conexão e tente de novo.',
-    )
+    return await request(route, body, token)
+  } catch (e) {
+    if (e.status === 401) ready = null
+    throw e
   }
-  const data = await response.json().catch(() => ({}))
-  if (!response.ok) {
-    const error = Error(
-      data.error || 'O serviço está indisponível. Tente novamente.',
-    )
-    if (response.status === 401 && route !== 'state') ready = null
-    error.status = response.status
-    throw error
-  }
-  return data
 }
 async function connect() {
-  async function open() {
-    token = read('visitor') || token
-    if (token) {
-      try {
-        snapshot = await api('state')
-        return
-      } catch (e) {
-        if (e.status !== 401) throw e
-        cart = {}
-        save('cart', '{}')
-        invalidate()
-      }
-    }
-    const data = await api('session', {}, '')
-    token = data.token
-    save('visitor', token)
-    snapshot = data
+  const session = await visitorState()
+  token = session.token
+  snapshot = session.state
+  if (session.renewed) {
+    cart = {}
+    save('cart', '{}')
+    invalidate()
   }
-  if (navigator.locks) await navigator.locks.request('orbita-visitor', open)
-  else await open()
+  if (snapshot.shop) applyShop(snapshot.shop)
   paint()
 }
 function ensure() {
@@ -161,6 +112,50 @@ function showView() {
   window.scrollTo(0, 0)
   paint()
 }
+let settings = {
+  coupon: 'ORBITA10',
+  percent: 10,
+  shipping: true,
+  pickup: true,
+  freight: 1490,
+  freeFrom: 25000,
+}
+function applyShop(shop) {
+  const cfg = shop.config
+  settings = cfg
+  catalog = cfg.products.filter((p) => p.visible)
+  items = Object.fromEntries(cfg.products.map((p) => [p.id, p]))
+  for (const key of Object.keys(cart))
+    if (!items[key]?.visible) delete cart[key]
+  if (!cfg.pickup) delivery = 'entrega'
+  if (!cfg.shipping) delivery = 'retirada'
+  $('#filters').innerHTML = [
+    'Todos',
+    ...new Set(catalog.map((p) => p.category)),
+  ]
+    .map((c) => `<button data-cat="${safe(c)}">${safe(c)}</button>`)
+    .join('')
+  if (!shop.version) return
+  document.title = cfg.brand + ' · Homologação'
+  document.body.classList.add('custom-store')
+  for (const [k, v] of Object.entries({
+    '--shop-accent': cfg.accent,
+    '--shop-bg': cfg.background,
+    '--shop-ink': ink(cfg.accent),
+    '--shop-bg-ink': ink(cfg.background),
+  }))
+    document.body.style.setProperty(k, v)
+  $('.brand').textContent = cfg.brand
+  $('.hero h1').textContent = cfg.headline
+  $('.hero-copy > p:not(.overline)').textContent = cfg.description
+  $('footer span').textContent = cfg.brand + ' · VJHTECH'
+  const feature = items[cfg.featured],
+    pic = $('.hero-photo img')
+  pic.src = './imagens/' + feature.photo + '.webp'
+  pic.alt = feature.name
+  $('.hero-photo > span').textContent = feature.name
+  $('#products').classList.toggle('list-layout', cfg.layout === 'lista')
+}
 function filterProducts() {
   const norm = (v) =>
     v
@@ -178,7 +173,7 @@ function filterProducts() {
     visible
       .map(
         (p) =>
-          `<article class="product"><button class="product-photo" type="button" data-detail="${p.id}" aria-label="Detalhes de ${p.name}"><img loading="lazy" width="512" height="512" src="./imagens/${p.id}.webp" alt="${p.name}"></button><div class="product-body"><small>${p.category}</small><h3>${p.name}</h3><div class="split"><strong>${money(p.price)}</strong><button class="add" data-add="${p.id}" aria-label="Adicionar ${p.name}" ${(cart[p.id] || 0) >= available(p.id) ? 'disabled' : ''}>+</button></div></div></article>`,
+          `<article class="product"><button class="product-photo" type="button" data-detail="${p.id}" aria-label="Detalhes de ${safe(p.name)}"><img loading="lazy" width="512" height="512" src="./imagens/${p.photo || p.id}.webp" alt="${safe(p.name)}"></button><div class="product-body"><small>${safe(p.category)}</small><h3>${safe(p.name)}</h3><div class="split"><strong>${money(p.price)}</strong><button class="add" data-add="${p.id}" aria-label="Adicionar ${safe(p.name)}" ${(cart[p.id] || 0) >= available(p.id) ? 'disabled' : ''}>+</button></div></div></article>`,
       )
       .join('') || '<p class="empty">Nenhum produto combina com essa busca.</p>'
   for (const b of $('#filters').children)
@@ -187,7 +182,7 @@ function filterProducts() {
 function showDetail(id) {
   const p = items[id]
   $('#detail').innerHTML =
-    `<button type="button" class="detail-x" aria-label="Fechar detalhes" data-close-detail>×</button><img class="detail-img" src="./imagens/${id}.webp" alt="${p.name}"><div class="detail-text"><small>${p.category}</small><h2 id="detail-title">${p.name}</h2><p>${p.description}</p><div class="split"><strong>${money(p.price)}</strong><button class="dark" data-detail-add="${id}" ${(cart[id] || 0) >= available(id) ? 'disabled' : ''}>Adicionar à sacola</button></div><p class="note">${available(id)} disponíveis no seu estoque de teste.</p></div>`
+    `<button type="button" class="detail-x" aria-label="Fechar detalhes" data-close-detail>×</button><img class="detail-img" src="./imagens/${p.photo || id}.webp" alt="${safe(p.name)}"><div class="detail-text"><small>${safe(p.category)}</small><h2 id="detail-title">${safe(p.name)}</h2><p>${safe(p.description)}</p><div class="split"><strong>${money(p.price)}</strong><button class="dark" data-detail-add="${id}" ${(cart[id] || 0) >= available(id) ? 'disabled' : ''}>Adicionar à sacola</button></div><p class="note">${available(id)} disponíveis no seu estoque de teste.</p></div>`
   detail.showModal()
 }
 function totals() {
@@ -195,9 +190,14 @@ function totals() {
     (n, l) => n + items[l.id].price * l.qty,
     0,
   )
-  const discount = coupon === 'ORBITA10' ? Math.round(subtotal / 10) : 0
+  const discount =
+    coupon && coupon === settings.coupon
+      ? Math.round((subtotal * settings.percent) / 100)
+      : 0
   const shipping =
-    delivery === 'entrega' && subtotal > 0 && subtotal < 25000 ? 1490 : 0
+    delivery === 'entrega' && subtotal > 0 && subtotal < settings.freeFrom
+      ? settings.freight
+      : 0
   return { subtotal, discount, shipping, total: subtotal - discount + shipping }
 }
 function costRows(t) {
@@ -215,7 +215,9 @@ function basket() {
     return
   }
   $('#basket').innerHTML =
-    `<div class="basket-layout"><div><h2>Produtos</h2>${ls.map((l) => `<div class="line-item"><img src="./imagens/${l.id}.webp" alt=""><div><strong>${items[l.id].name}</strong><small>${money(items[l.id].price)} por unidade</small></div><div class="stepper"><button data-minus="${l.id}" aria-label="Diminuir ${items[l.id].name}">−</button><span>${l.qty}</span><button data-add="${l.id}" aria-label="Aumentar ${items[l.id].name}" ${l.qty >= available(l.id) ? 'disabled' : ''}>+</button></div></div>`).join('')}<p class="note">Experimente o cupom <b>ORBITA10</b> para 10% de desconto.</p></div><form class="panel checkout" id="checkout"><h2>Finalizar teste</h2><label for="coupon">Cupom</label><input id="coupon" maxlength="20" value="${safe(coupon)}" placeholder="Inserir cupom"><label for="delivery">Recebimento</label><select id="delivery"><option value="retirada">Retirada grátis</option><option value="entrega">Entrega simulada</option></select><label for="payment">Resultado do pagamento</label><select id="payment"><option value="aprovar">Simular aprovação</option><option value="recusar">Simular recusa</option></select><div id="costs">${costRows(totals())}</div><button class="dark" ${pending ? 'disabled' : ''}>${pending ? 'Confirmando…' : 'Confirmar pedido de teste'}</button><p class="note" role="status" id="checkout-note">Sem cartão ou endereço. A entrega custa R$ 14,90 e fica grátis a partir de R$ 250 em produtos.</p></form></div>`
+    `<div class="basket-layout"><div><h2>Produtos</h2>${ls.map((l) => `<div class="line-item"><img src="./imagens/${items[l.id].photo || l.id}.webp" alt=""><div><strong>${safe(items[l.id].name)}</strong><small>${money(items[l.id].price)} por unidade</small></div><div class="stepper"><button data-minus="${l.id}" aria-label="Diminuir ${safe(items[l.id].name)}">−</button><span>${l.qty}</span><button data-add="${l.id}" aria-label="Aumentar ${safe(items[l.id].name)}" ${l.qty >= available(l.id) ? 'disabled' : ''}>+</button></div></div>`).join('')}<p class="note">${settings.coupon ? 'Cupom <b>' + safe(settings.coupon) + '</b> · ' + settings.percent + '% de desconto.' : 'Sem cupom ativo.'}</p></div><form class="panel checkout" id="checkout"><h2>Finalizar teste</h2><label for="coupon">Cupom</label><input id="coupon" maxlength="20" value="${safe(coupon)}" placeholder="Inserir cupom"><label for="delivery">Recebimento</label><select id="delivery"><option value="retirada">Retirada grátis</option><option value="entrega">Entrega simulada</option></select><label for="payment">Resultado do pagamento</label><select id="payment"><option value="aprovar">Simular aprovação</option><option value="recusar">Simular recusa</option></select><div id="costs">${costRows(totals())}</div><button class="dark" ${pending ? 'disabled' : ''}>${pending ? 'Confirmando…' : 'Confirmar pedido de teste'}</button><p class="note" role="status" id="checkout-note">${settings.shipping ? 'Entrega de ' + money(settings.freight) + ', grátis a partir de ' + money(settings.freeFrom) + '.' : 'Retirada gratuita.'} Compra simulada.</p></form></div>`
+  if (!settings.pickup) $('#delivery option[value=retirada]').remove()
+  if (!settings.shipping) $('#delivery option[value=entrega]').remove()
   $('#delivery').value = delivery
   $('#payment').value = payment
 }
@@ -224,7 +226,7 @@ function orders() {
     ? snapshot.orders
         .map(
           (o) =>
-            `<article class="order"><div class="split"><h2>${safe(o.id)}</h2><span class="status">${safe(o.status)}</span></div><small>${new Date(o.at * 1000).toLocaleString('pt-BR')} · ${o.delivery === 'retirada' ? 'Retirada' : 'Entrega simulada'}</small><ul>${o.lines.map((l) => `<li>${l.qty} × ${items[l.id].name}</li>`).join('')}</ul>${costRows(o)}${o.status === 'Confirmado' ? `<button class="dark" data-order="${o.id}" data-action="enviar">${o.delivery === 'retirada' ? 'Simular liberação para retirada' : 'Simular envio'}</button><button class="outline" data-order="${o.id}" data-action="cancelar">Cancelar pedido</button>` : ''}</article>`,
+            `<article class="order"><div class="split"><h2>${safe(o.id)}</h2><span class="status">${safe(o.status)}</span></div><small>${new Date(o.at * 1000).toLocaleString('pt-BR')} · ${o.delivery === 'retirada' ? 'Retirada' : 'Entrega simulada'}</small><ul>${o.lines.map((l) => `<li>${l.qty} × ${safe(l.name || items[l.id]?.name || l.id)}</li>`).join('')}</ul>${costRows(o)}${o.status === 'Confirmado' ? `<button class="dark" data-order="${o.id}" data-action="enviar">${o.delivery === 'retirada' ? 'Simular liberação para retirada' : 'Simular envio'}</button><button class="outline" data-order="${o.id}" data-action="cancelar">Cancelar pedido</button>` : ''}</article>`,
         )
         .join('')
     : empty('Você ainda não fez um pedido de teste.')
@@ -319,9 +321,9 @@ async function ask(e) {
 async function submitOrder(e) {
   e.preventDefault()
   if (pending) return
-  if (coupon && coupon !== 'ORBITA10') {
+  if (coupon && coupon !== settings.coupon) {
     $('#checkout-note').textContent =
-      'Cupom inválido. Use ORBITA10 ou remova o cupom.'
+      'Cupom inválido. Confira o código ou remova o cupom.'
     $('#coupon').focus()
     return
   }
@@ -335,6 +337,7 @@ async function submitOrder(e) {
     }
     const data = await api('orders', {
       requestId: orderKey,
+      version: snapshot.shop?.version || 0,
       cart: currentLines(),
       coupon,
       delivery,
@@ -351,6 +354,10 @@ async function submitOrder(e) {
       'Pedido ' + data.order.id + ' confirmado. Nenhum valor foi cobrado.',
     )
   } catch (err) {
+    if (err.status === 409) {
+      await connect()
+      invalidate()
+    }
     if ($('#checkout-note')) $('#checkout-note').textContent = err.message
     announce(err.message)
   } finally {

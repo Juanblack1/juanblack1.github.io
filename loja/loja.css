@@ -734,3 +734,36 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
+
+.custom-store .hero-copy,
+.custom-store .hero {
+  background: var(--shop-bg);
+  color: var(--shop-bg-ink);
+}
+.custom-store .hero-copy > p:not(.overline) {
+  color: inherit;
+}
+.custom-store .dark,
+.custom-store .float-ai,
+.custom-store .chat-head,
+.custom-store .toolbar button[aria-pressed='true'] {
+  background: var(--shop-accent);
+  color: var(--shop-ink);
+}
+.custom-store .brand,
+.custom-store h1,
+.custom-store h3,
+.custom-store .line-item strong {
+  overflow-wrap: anywhere;
+}
+#products.list-layout {
+  grid-template-columns: 1fr;
+}
+.list-layout .product {
+  display: grid;
+  grid-template-columns: minmax(100px, 22%) 1fr;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}

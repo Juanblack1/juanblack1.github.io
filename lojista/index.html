@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ateliê do Lojista · VJHTECH</title>
+    <link rel="stylesheet" href="./painel.css" />
+    <script type="module" src="./painel.js"></script>
+  </head>
+  <body>
+    <header class="mast">
+      <div class="identity">
+        <b aria-hidden="true">a.</b><span>Ateliê do Lojista</span>
+      </div>
+      <a href="../loja/" target="_blank" rel="noopener">Ver loja aplicada ↗</a>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <p class="eyebrow">VJHTECH / HOMOLOGAÇÃO</p>
+          <h1>Seu ateliê de <em>lojas.</em></h1>
+          <p>
+            Descreva sua ideia, revise a vitrine e aplique as mudanças na sua
+            loja de teste.
+          </p>
+        </div>
+      </div>
+      <div class="workspace">
+        <section class="editor">
+          <nav aria-label="Painel do lojista">
+            <button data-tab="ai" aria-pressed="true">Assistente IA</button
+            ><button data-tab="design">Aparência</button
+            ><button data-tab="catalog">Produtos</button
+            ><button data-tab="rules">Vendas</button
+            ><button data-tab="orders">Pedidos</button>
+          </nav>
+          <div id="ai" class="pane">
+            <div class="pane-heading">
+              <i aria-hidden="true">✳</i>
+              <div>
+                <p class="eyebrow">ASSISTENTE VJHTECH</p>
+                <h2>O que vamos mudar?</h2>
+              </div>
+            </div>
+            <form id="ask">
+              <label for="prompt">Instrução para a IA</label
+              ><textarea
+                id="prompt"
+                rows="4"
+                maxlength="600"
+                required
+                placeholder="Ex.: Mude o nome para Casa Solar, use tons de terracota e crie o cupom CASA15 com 15% de desconto."
+              ></textarea>
+              <div class="ask-foot">
+                <small id="quota">Consultando cota…</small
+                ><button class="primary" id="generate" disabled>
+                  Gerar proposta ↗
+                </button>
+              </div>
+            </form>
+            <div class="examples">
+              <button
+                data-example="Transforme a loja em Casa Solar, com fundo areia, botões terracota, um novo título e destaque a luminária Lua Mesa."
+              >
+                Redesenhar a vitrine</button
+              ><button
+                data-example="Crie o cupom BEMVINDO15 de 15%, cobre R$ 12 pelo frete e ofereça frete grátis a partir de R$ 180."
+              >
+                Configurar promoção</button
+              ><button
+                data-example="Crie um kit de organização para mesa por R$ 79, com 8 unidades, na categoria Acessórios."
+              >
+                Criar um produto
+              </button>
+            </div>
+          </div>
+          <div id="design" class="pane" hidden></div>
+          <div id="catalog" class="pane" hidden></div>
+          <div id="rules" class="pane" hidden></div>
+          <div id="orders" class="pane" hidden></div>
+          <p id="notice" role="status">Abrindo sua loja de teste…</p>
+          <div id="changes" hidden>
+            <h3>Alterações na prévia</h3>
+            <ul id="diff"></ul>
+            <div class="actions">
+              <button id="apply" class="primary">Aplicar à minha loja</button
+              ><button id="discard">Descartar</button>
+            </div>
+          </div>
+        </section>
+        <section class="preview">
+          <header>
+            <strong>Prévia da vitrine</strong
+            ><small id="version">Carregando</small>
+          </header>
+          <div id="shop-preview"></div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

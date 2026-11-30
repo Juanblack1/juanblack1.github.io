@@ -17,6 +17,8 @@ from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import merchant
+
 ROOT = Path(__file__).resolve().parent
 CATALOG = json.loads(
     Path(os.getenv("CATALOG", ROOT / "../../loja/catalogo.json")).read_text(
@@ -42,6 +44,7 @@ def init():
     with closing(connect()) as db, db:
         db.execute("PRAGMA journal_mode=WAL")
         db.executescript("""
+        CREATE TABLE IF NOT EXISTS shops (visitor TEXT PRIMARY KEY, version INTEGER NOT NULL, body TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS visitors (id TEXT PRIMARY KEY, touched INTEGER);
         CREATE TABLE IF NOT EXISTS limits (day INTEGER, key TEXT, n INTEGER, PRIMARY KEY(day,key));
         CREATE TABLE IF NOT EXISTS orders (visitor TEXT, rid TEXT, body TEXT, PRIMARY KEY(visitor,rid));
@@ -102,24 +105,27 @@ def records(db, visitor):
     ]
 
 
-def stock(orders):
-    available = {p["id"]: p["stock"] for p in CATALOG}
+def stock(orders, catalog=CATALOG):
+    available = {p["id"]: p["stock"] for p in catalog}
     for order in orders:
         if order["status"] != "Cancelado":
             for line in order["lines"]:
-                available[line["id"]] -= line["qty"]
+                if line["id"] in available:
+                    available[line["id"]] = max(0, available[line["id"]] - line["qty"])
     return available
 
 
 def state(db, visitor, net):
     orders = records(db, visitor)
+    shop = merchant.load(db, visitor, CATALOG)
     turns = db.execute(
         "SELECT question,answer FROM (SELECT rowid,question,answer FROM turns WHERE visitor=? AND answer IS NOT NULL ORDER BY rowid DESC LIMIT 5) ORDER BY rowid",
         (visitor,),
     )
     return {
         "orders": orders,
-        "stock": stock(orders),
+        "stock": stock(orders, shop["config"]["products"]),
+        "shop": shop,
         "quota": budget(db, visitor, net),
         "history": [{"question": r[0], "answer": r[1]} for r in turns],
     }
@@ -132,8 +138,8 @@ def request_id(payload):
     return rid
 
 
-def lines(raw, available=None):
-    if not isinstance(raw, list) or len(raw) > len(ITEMS):
+def lines(raw, available=None, items=ITEMS):
+    if not isinstance(raw, list) or len(raw) > len(items):
         raise Problem(400, "Confira os itens da sacola.")
     result, seen = [], set()
     for entry in raw:
@@ -142,10 +148,11 @@ def lines(raw, available=None):
         pid, qty = entry.get("id"), entry.get("qty")
         if (
             not isinstance(pid, str)
-            or pid not in ITEMS
+            or pid not in items
+            or not items[pid].get("visible", True)
             or pid in seen
             or type(qty) is not int
-            or not 1 <= qty <= ITEMS[pid]["stock"]
+            or not 1 <= qty <= items[pid]["stock"]
         ):
             raise Problem(400, "Quantidade ou produto inválido.")
         if available is not None and qty > available[pid]:
@@ -165,7 +172,14 @@ def checkout(db, visitor, payload):
     prior = records(db, visitor)
     if len(prior) >= 50:
         raise Problem(429, "Este visitante atingiu 50 pedidos de teste.")
-    cart = lines(payload.get("cart"), stock(prior))
+    shop = merchant.load(db, visitor, CATALOG)
+    if payload.get("version", 0) != shop["version"]:
+        raise Problem(
+            409, "A loja foi atualizada. Confira os novos valores antes de confirmar."
+        )
+    cfg = shop["config"]
+    items = {p["id"]: p for p in cfg["products"]}
+    cart = lines(payload.get("cart"), stock(prior, cfg["products"]), items)
     if not cart:
         raise Problem(400, "Adicione um item antes de finalizar.")
     coupon, delivery, payment = (
@@ -174,7 +188,9 @@ def checkout(db, visitor, payload):
         payload.get("payment"),
     )
     if (
-        coupon not in ("", "ORBITA10")
+        coupon not in ("", cfg["coupon"])
+        or (delivery == "retirada" and not cfg["pickup"])
+        or (delivery == "entrega" and not cfg["shipping"])
         or delivery not in ("retirada", "entrega")
         or payment not in ("aprovar", "recusar")
     ):
@@ -184,14 +200,16 @@ def checkout(db, visitor, payload):
             422,
             "Pagamento de teste recusado. A sacola foi preservada. Escolha aprovação para tentar novamente.",
         )
-    subtotal = sum(ITEMS[r["id"]]["price"] * r["qty"] for r in cart)
-    discount = (subtotal + 5) // 10 if coupon else 0
-    shipping = 1490 if delivery == "entrega" and subtotal < 25000 else 0
+    subtotal = sum(items[r["id"]]["price"] * r["qty"] for r in cart)
+    discount = (subtotal * cfg["percent"] + 50) // 100 if coupon else 0
+    shipping = (
+        cfg["freight"] if delivery == "entrega" and subtotal < cfg["freeFrom"] else 0
+    )
     order = {
         "id": "OS-" + secrets.token_hex(5).upper(),
         "at": int(time.time()),
         "status": "Confirmado",
-        "lines": cart,
+        "lines": [{**line, "name": items[line["id"]]["name"]} for line in cart],
         "subtotal": subtotal,
         "discount": discount,
         "shipping": shipping,
@@ -230,9 +248,9 @@ def update_order(db, visitor, payload):
 
 def ask_model(question, history, context):
     system = (
-        "Você é a assistente de compras da loja fictícia Órbita Supply, uma homologação da VJHTECH. "
+        "Você é a assistente de compras da loja fictícia descrita no contexto, uma homologação da VJHTECH. "
         "Responda em português brasileiro, sem Markdown complexo, até 90 palavras. Use só os dados fornecidos. "
-        "Preço em centavos. Cupom ORBITA10 dá 10% nos itens. Retirada grátis; entrega R$ 14,90, grátis a partir de R$ 250 de subtotal antes do cupom. "
+        "Preço em centavos. Use o nome, cupom, percentual, recebimento, tarifa e limite de frete grátis configurados no contexto. O limite é calculado antes do desconto. "
         "Na Sacola pode simular aprovação ou recusa, sem cartão, cobrança ou envio real. Em Pedidos pode simular envio/retirada ou cancelar pedido confirmado. "
         "Ajude a comparar produtos e testar estes fluxos. Você só orienta: nunca alegue alterar carrinho ou pedido. "
         "Não solicite dados pessoais. Redirecione outros assuntos à loja. Contexto da loja: "
@@ -247,10 +265,14 @@ def ask_model(question, history, context):
             ]
         )
     msgs.append({"role": "user", "content": question})
+    return complete(msgs, 480)
+
+
+def complete(msgs, max_tokens):
     data = {
         "model": os.environ["AI_MODEL"],
         "messages": msgs,
-        "max_tokens": 480,
+        "max_tokens": max_tokens,
         "reasoning_effort": "low",
         "stream": False,
     }
@@ -266,15 +288,16 @@ def ask_model(question, history, context):
         message = json.loads(resp.read(96000))["choices"][0]["message"]["content"]
     if not isinstance(message, str) or not message.strip():
         raise ValueError("empty answer")
-    return message.strip()[:3500]
+    return message.strip()[: max_tokens * 9]
 
 
-def chat(visitor, net, payload):
+def chat(visitor, net, payload, editing=False):
+    scope = "merchant:" + visitor if editing else visitor
     q = payload.get("question")
     if not isinstance(q, str) or not 2 <= len(q.strip()) <= 600:
         raise Problem(400, "Escreva uma pergunta de 2 a 600 caracteres.")
     q = q.strip()
-    cart = lines(payload.get("cart", []))
+
     rid = request_id(payload)
     day, now = int(time.time()) // 86400, int(time.time())
     if not MAX_AI.acquire(blocking=False):
@@ -283,17 +306,20 @@ def chat(visitor, net, payload):
         with closing(connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             old = db.execute(
-                "SELECT answer FROM turns WHERE visitor=? AND rid=?", (visitor, rid)
+                "SELECT answer FROM turns WHERE visitor=? AND rid=?", (scope, rid)
             ).fetchone()
             if old and old[0]:
-                return {"answer": old[0], "quota": budget(db, visitor, net)}
+                return {
+                    **(json.loads(old[0]) if editing else {"answer": old[0]}),
+                    "quota": budget(db, visitor, net),
+                }
             if not budget(db, visitor, net)["remaining"]:
                 raise Problem(
                     429, "Cota de IA esgotada por hoje. A loja continua disponível."
                 )
             recent = db.execute(
                 "SELECT 1 FROM turns WHERE visitor=? AND (started>? OR (answer IS NULL AND started>?))",
-                (visitor, now - 3, now - 55),
+                (scope, now - 3, now - 55),
             ).fetchone()
             if recent or old:
                 raise Problem(
@@ -302,20 +328,41 @@ def chat(visitor, net, payload):
             if count(db, day, "attempt:" + net) >= 160:
                 raise Problem(429, "Limite de tentativas desta rede atingido hoje.")
             snapshot = state(db, visitor, net)
+            shop = snapshot["shop"]
+            cfg = shop["config"]
+            if editing and "base" in payload:
+                try:
+                    cfg = merchant.validate_shop(payload["base"])
+                except ValueError as err:
+                    raise Problem(400, str(err)) from err
+            cart = lines(
+                payload.get("cart", []), items={p["id"]: p for p in cfg["products"]}
+            )
+            if editing and payload.get("version") != shop["version"]:
+                raise Problem(409, "A loja mudou. Reabra o painel para atualizar.")
             for k in (visitor, net, "global", "attempt:" + net):
                 bump(db, day, k)
-            db.execute("INSERT INTO turns VALUES(?,?,?,?,NULL)", (visitor, rid, now, q))
+            db.execute("INSERT INTO turns VALUES(?,?,?,?,NULL)", (scope, rid, now, q))
         try:
-            answer = ask_model(
-                q,
-                snapshot["history"][-3:],
-                {
-                    "catalogo": CATALOG,
-                    "estoque": snapshot["stock"],
-                    "sacola": cart,
-                    "ultimoPedido": next(iter(snapshot["orders"]), None),
-                },
-            )
+            if editing:
+                result = {
+                    **merchant.suggest(q, cfg, complete),
+                    "version": shop["version"],
+                }
+                answer = json.dumps(result, ensure_ascii=False)
+            else:
+                answer = ask_model(
+                    q,
+                    snapshot["history"][-3:],
+                    {
+                        "loja": {k: v for k, v in cfg.items() if k != "products"},
+                        "catalogo": [p for p in cfg["products"] if p["visible"]],
+                        "estoque": snapshot["stock"],
+                        "sacola": cart,
+                        "ultimoPedido": next(iter(snapshot["orders"]), None),
+                    },
+                )
+                result = {"answer": answer}
         except (
             OSError,
             http.client.HTTPException,
@@ -331,9 +378,7 @@ def chat(visitor, net, payload):
                 flush=True,
             )
             with closing(connect()) as db, db:
-                db.execute(
-                    "DELETE FROM turns WHERE visitor=? AND rid=?", (visitor, rid)
-                )
+                db.execute("DELETE FROM turns WHERE visitor=? AND rid=?", (scope, rid))
                 for k in (visitor, net, "global"):
                     bump(db, day, k, -1)
             raise Problem(
@@ -343,9 +388,9 @@ def chat(visitor, net, payload):
         with closing(connect()) as db, db:
             db.execute(
                 "UPDATE turns SET answer=? WHERE visitor=? AND rid=?",
-                (answer, visitor, rid),
+                (answer, scope, rid),
             )
-            return {"answer": answer, "quota": budget(db, visitor, net)}
+            return {**result, "quota": budget(db, visitor, net)}
     finally:
         MAX_AI.release()
 
@@ -406,7 +451,7 @@ class Store(BaseHTTPRequestHandler):
             if self.headers.get_content_type() != "application/json":
                 raise Problem(415, "Envie JSON.")
             size = int(self.headers.get("Content-Length", 0))
-            if not 1 <= size <= 8192:
+            if not 1 <= size <= 24576:
                 raise Problem(413, "Solicitação muito grande ou vazia.")
             payload = json.loads(self.rfile.read(size))
             if not isinstance(payload, dict):
@@ -427,7 +472,7 @@ class Store(BaseHTTPRequestHandler):
                     bump(db, day, key)
                 db.execute("DELETE FROM turns WHERE started<?", (now - 7 * 86400,))
                 db.execute("DELETE FROM limits WHERE day<?", (day - 2,))
-                for table in ("orders", "turns"):
+                for table in ("orders", "turns", "shops"):
                     db.execute(
                         "DELETE FROM "
                         + table
@@ -456,9 +501,25 @@ class Store(BaseHTTPRequestHandler):
             if self.command == "POST" and op == "order-action":
                 update_order(db, visitor, payload)
                 return state(db, visitor, net)
-            if self.command != "POST" or op != "chat":
+            if self.command == "POST" and op == "merchant-save":
+                current = merchant.load(db, visitor, CATALOG)
+                if (
+                    type(payload.get("version")) is not int
+                    or payload["version"] != current["version"]
+                ):
+                    raise Problem(
+                        409,
+                        "A loja mudou em outra aba. Atualize o painel antes de salvar.",
+                    )
+                try:
+                    return merchant.save(
+                        db, visitor, current["version"], payload.get("config")
+                    )
+                except ValueError as err:
+                    raise Problem(400, str(err)) from err
+            if self.command != "POST" or op not in ("chat", "merchant-ai"):
                 raise Problem(404, "Rota não encontrada.")
-        return chat(visitor, net, payload)
+        return chat(visitor, net, payload, op == "merchant-ai")
 
     def serve(self):
         try:
