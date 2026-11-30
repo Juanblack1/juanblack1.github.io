@@ -9,8 +9,8 @@ test('o tema gerado cobre o fluxo inteiro e o lojista recebe o pedido de homolog
     !baseURL?.includes('github.io'),
     'Usa o provedor de IA de homologação publicado',
   )
-  test.setTimeout(170000)
-  await page.goto('/?v=flow1#projeto/atelie-do-lojista')
+  test.setTimeout(250000)
+  await page.goto('/?v=flow2#projeto/atelie-do-lojista')
   const panel = page.frameLocator('.demo-frame')
   await expect(panel.locator('#generate')).toBeEnabled({ timeout: 20000 })
   await panel.locator('#design-mode').check()
@@ -26,12 +26,9 @@ test('o tema gerado cobre o fluxo inteiro e o lojista recebe o pedido de homolog
   await panel.locator('#generate').click()
   const response = await answer
   expect(response.status()).toBe(200)
-  const { config } = await response.json()
-  expect(Object.keys(config.pages).sort()).toEqual([
-    'cart',
-    'checkout',
-    'product',
-  ])
+  await expect(panel.locator('#preview-picker')).toBeVisible({
+    timeout: 180000,
+  })
   for (const [key, slot] of [
     ['product', 'name'],
     ['cart', 'lines'],

@@ -110,7 +110,7 @@ class StoreTests(unittest.TestCase):
         </body></html>"""
         with closing(server.connect()) as db, db:
             initial = load(db, self.visitor, server.CATALOG)["config"]
-            generated = suggest("Quero um frontend totalmente diferente", initial, lambda *_: page)["config"]
+            generated = suggest("Quero uma página inicial totalmente diferente", initial, lambda *_: page)["config"]
             self.assertIn("addEventListener", generated["frontend"]["js"])
             self.assertNotIn("<script", generated["frontend"]["html"])
             self.assertIn("<shop-products>", generated["frontend"]["html"])

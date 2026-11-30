@@ -13,6 +13,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -31,6 +32,9 @@ ORIGINS = set(os.getenv("STORE_ORIGIN", "https://juanblack1.github.io").split(",
 LIMIT = 12
 PREFIX = "/portfolio/loja-lab/"
 MAX_AI = threading.BoundedSemaphore(3)
+DESIGN_POOL = ThreadPoolExecutor(max_workers=3)
+DESIGN_LOCK = threading.Lock()
+DESIGN_JOBS = {}
 EDGE = [ipaddress.ip_network(n) for n in os.getenv("TRUSTED_CDN", "").split(",") if n]
 
 
@@ -284,7 +288,7 @@ def complete(msgs, max_tokens):
             "Content-Type": "application/json",
         },
     )
-    with urllib.request.urlopen(req, timeout=85 if max_tokens > 1600 else 42) as resp:
+    with urllib.request.urlopen(req, timeout=155 if max_tokens >= 6500 else 85 if max_tokens > 1600 else 42) as resp:
         message = json.loads(resp.read(96000))["choices"][0]["message"]["content"]
     if not isinstance(message, str) or not message.strip():
         raise ValueError("empty answer")
@@ -319,7 +323,7 @@ def chat(visitor, net, payload, editing=False):
                 )
             recent = db.execute(
                 "SELECT 1 FROM turns WHERE visitor=? AND (started>? OR (answer IS NULL AND started>?))",
-                (scope, now - 3, now - 100),
+                (scope, now - 3, now - 175),
             ).fetchone()
             if recent or old:
                 raise Problem(
@@ -393,6 +397,36 @@ def chat(visitor, net, payload, editing=False):
             return {**result, "quota": budget(db, visitor, net)}
     finally:
         MAX_AI.release()
+
+
+def design_job(visitor, net, payload, start):
+    rid = request_id(payload)
+    key = (visitor, rid)
+    with DESIGN_LOCK:
+        now = time.monotonic()
+        for old, (begun, future) in list(DESIGN_JOBS.items()):
+            if future.done() and now - begun > 210:
+                del DESIGN_JOBS[old]
+        job = DESIGN_JOBS.get(key)
+        if job is None and start:
+            if sum(not f.done() for _, f in DESIGN_JOBS.values()) >= 3:
+                raise Problem(429, "A IA está atendendo outros visitantes. Tente em instantes.")
+            job = (now, DESIGN_POOL.submit(chat, visitor, net, payload, True))
+            DESIGN_JOBS[key] = job
+        if job:
+            if not job[1].done():
+                return {"pending": True}
+            try:
+                return job[1].result()
+            finally:
+                del DESIGN_JOBS[key]
+    # A completed proposal can be recovered after a reload or a lost poll.
+    with closing(connect()) as db:
+        row = db.execute("SELECT answer FROM turns WHERE visitor=? AND rid=?",
+                         ("merchant:" + visitor, rid)).fetchone()
+        if row and row[0]:
+            return {**json.loads(row[0]), "quota": budget(db, visitor, net)}
+    raise Problem(404, "Esta proposta expirou. Envie a instrução novamente.")
 
 
 class Store(BaseHTTPRequestHandler):
@@ -517,8 +551,10 @@ class Store(BaseHTTPRequestHandler):
                     )
                 except ValueError as err:
                     raise Problem(400, str(err)) from err
-            if self.command != "POST" or op not in ("chat", "merchant-ai"):
+            if self.command != "POST" or op not in ("chat", "merchant-ai", "merchant-result"):
                 raise Problem(404, "Rota não encontrada.")
+        if op == "merchant-result" or (op == "merchant-ai" and payload.get("defer") is True):
+            return design_job(visitor, net, payload, op == "merchant-ai")
         return chat(visitor, net, payload, op == "merchant-ai")
 
     def serve(self):

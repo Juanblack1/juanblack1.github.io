@@ -181,7 +181,12 @@ def design_targets(question, full):
         return ["home", *SLOTS]
     patterns = {"home": r"vitrine|inicial|home", "product": r"(?:página|tela|detalhe)s? (?:d[eo]s? )?produtos?|pdp",
                 "cart": r"sacola|carrinho", "checkout": r"checkout|finalização"}
-    return [k for k, pattern in patterns.items() if re.search(pattern, question, re.I)] or ["home"]
+    named = [k for k, pattern in patterns.items() if re.search(pattern, question, re.I)]
+    if named:
+        return named
+    if re.search(r"front[ -]?end|redesign|redesenh|(?:visual|layout|tema|design) (?:da|minha|de toda a) loja", question, re.I):
+        return ["home", *SLOTS]
+    return ["home"]
 
 
 def page_bundle(raw, targets):
@@ -199,7 +204,7 @@ def page_bundle(raw, targets):
     for key in targets:
         if key == "home":
             continue
-        html = parts[key]
+        html = re.sub(r"<(shop-[a-z]+)\s*/>", r"<\1></\1>", parts[key], flags=re.I)
         for slot in SLOTS[key]:
             if not re.search(fr"<shop-{slot}\b", html, re.I):
                 html += f"<shop-{slot}></shop-{slot}>"
@@ -276,7 +281,7 @@ def suggest(question, shop, complete, design=False):
             "código JS nas páginas de compra. Para recursos pedidos na home use JS ao fim do body. "
             "Não peça cartão, nome, endereço ou CPF. Os controles nativos fazem a compra de homologação. "
             "Para navegar use button data-shop-action='home' ou 'cart'. Se alterar regras/catálogo inclua "
-            "script type='application/json' com changes/products ao fim do body. Limite a 4200 tokens e feche o documento. "
+            "script type='application/json' com changes/products ao fim do body. Seja conciso: mire 1600 a 2200 tokens no total. Reutilize o CSS entre páginas. Feche o documento. "
             "Configuração atual: " + json.dumps(shop, ensure_ascii=False)
         )
     raw = complete(

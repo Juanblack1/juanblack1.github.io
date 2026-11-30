@@ -453,17 +453,31 @@ $('#ask').onsubmit = (e) => {
     ])
     if (retryProposal?.signature !== signature)
       retryProposal = { signature, id: crypto.randomUUID() }
-    const r = await request(
+    let r = await request(
       'merchant-ai',
       {
         requestId: retryProposal.id,
         version: saved.version,
         base: draft,
+        defer: true,
         design: $('#design-mode').checked,
         question,
       },
       token,
     )
+    const deadline = Date.now() + 180000
+    while (r.pending) {
+      if (Date.now() >= deadline)
+        throw Error(
+          'A proposta ainda está em processamento. Tente consultar novamente.',
+        )
+      await new Promise((resolve) => setTimeout(resolve, 1800))
+      r = await request(
+        'merchant-result',
+        { requestId: retryProposal.id },
+        token,
+      )
+    }
     retryProposal = null
     draft = r.config
     quota = r.quota
