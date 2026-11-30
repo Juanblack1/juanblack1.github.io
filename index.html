@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="page-type" content="software" />
     <meta name="site-kind" content="software" />
-    <meta name="theme-color" content="#17181a" />
+    <meta name="theme-color" content="#f8f7f2" />
     <title>Juan Veronez — Desenvolvedor full stack</title>
     <meta
       name="description"
@@ -21,11 +21,11 @@
     <meta property="og:url" content="https://juanblack1.github.io/" />
     <meta
       property="og:image"
-      content="https://juanblack1.github.io/assets/social.jpg"
+      content="https://juanblack1.github.io/assets/portfolio-social.jpg"
     />
     <meta
       property="og:image:alt"
-      content="Portfólio de Juan Veronez com um planeta de anéis dourados e três projetos interativos"
+      content="Juan Veronez, desenvolvedor full stack, e a cidade em miniatura do Atlas de Rotas"
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://juanblack1.github.io/" />
@@ -42,6 +42,7 @@
     <link rel="stylesheet" href="./showcase.css?v=atelier-1" />
     <link rel="stylesheet" href="./portfolio.css?v=formas-3d" />
     <link rel="stylesheet" href="./orbit.css?v=1" />
+    <link rel="stylesheet" href="./editorial.css?v=1" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -55,8 +56,8 @@
         ]
       }
     </script>
-    <script type="module" src="./app.js?v=kit3"></script>
-    <script type="module" src="./hero-scene.js?v=orbit-1"></script>
+    <script type="module" src="./app.js?v=editorial-1"></script>
+    <script type="module" src="./hero-scene.js?v=laboratorio-2"></script>
   </head>
   <body id="inicio">
     <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -86,76 +87,72 @@
       </div>
     </header>
     <main id="conteudo">
-      <section class="opening" aria-label="Apresentação de Juan Veronez">
-        <div class="universe-sky" aria-hidden="true"></div>
-        <div class="measure opening-grid">
-          <div class="opening-text">
-            <p class="kicker">
-              <span class="line-accent"></span> Desenvolvedor full stack
+      <section class="profile-opening" aria-labelledby="profile-title">
+        <div class="measure cover-grid">
+          <div class="cover-copy">
+            <p class="role-line">
+              <span aria-hidden="true"></span>Desenvolvedor full stack
             </p>
-            <h1>
-              Juan<br /><em>Veronez<span>.</span></em>
+            <h1 id="profile-title">
+              Juan <em>Veronez<span>.</span></em>
             </h1>
-            <p class="opening-lead">
-              Crio software para quem precisa planejar rotas, conectar equipes e
-              dar vida a ideias.
+            <p class="cover-lead">
+              Desenvolvo aplicações de logística e comércio eletrônico, da
+              interface ao banco de dados. Também integro IA ao dia a dia de
+              quem opera uma loja.
             </p>
-            <div class="opening-actions">
-              <a class="primary-action" href="#projetos"
+            <div class="cover-actions">
+              <a class="cover-primary" href="#projetos"
                 >Explorar projetos <i data-icon="down"></i
               ></a>
-              <a class="quiet-action" href="#sobre"
-                >Sobre mim <i data-icon="upRight"></i
+              <a
+                class="cover-secondary"
+                href="https://github.com/Juanblack1"
+                target="_blank"
+                rel="noopener"
+                >Ver GitHub <i data-icon="upRight"></i
               ></a>
             </div>
           </div>
-          <div class="sculpture">
-            <div
-              class="forms-stage"
-              tabindex="0"
-              role="group"
-              aria-label="Planeta com anéis. Mova o ponteiro, arraste ou use as setas para girar."
-            >
+          <a
+            class="cover-project"
+            href="#projeto/atlas-de-rotas"
+            aria-label="Experimentar o Atlas de Rotas"
+          >
+            <div class="cover-art">
               <img
-                class="forms-poster"
-                src="./assets/orbita-atlas-cena.webp"
-                width="1200"
-                height="790"
-                alt="Planeta de faixas douradas, com anéis de poeira e duas luas."
+                src="./assets/atlas.webp"
+                alt="Maquete azul de uma cidade com um trajeto laranja ligando as paradas."
+                width="1250"
+                height="833"
                 fetchpriority="high"
               />
             </div>
-            <span class="motion-cue" aria-hidden="true"
-              ><span class="cursor-cue">Mova o mouse para girar</span
-              ><span class="touch-cue">Arraste para girar</span
-              ><span class="key-cue">Use as setas para girar</span></span
-            >
-          </div>
+            <div class="cover-caption">
+              <div>
+                <span>Laboratório de logística</span>
+                <h2>Atlas de Rotas</h2>
+                <p>Escolha as paradas e compare dois percursos.</p>
+              </div>
+              <span class="cover-go" aria-hidden="true"
+                ><i data-icon="upRight"></i
+              ></span>
+            </div>
+          </a>
         </div>
-        <div class="measure orbit-dock">
-          <div
-            class="destination-picker"
-            role="group"
-            aria-label="Projetos em órbita"
-          >
-            <button type="button" data-destination="0" aria-pressed="true">
-              <img src="./assets/orbita-atlas-cena-mini.webp" alt="" /><span
-                ><small>Logística</small>Atlas de Rotas</span
-              >
-            </button>
-            <button type="button" data-destination="1" aria-pressed="false">
-              <img src="./assets/orbita-chat-cena-mini.webp" alt="" /><span
-                ><small>Comunicação</small>ProjectChat</span
-              >
-            </button>
-            <button type="button" data-destination="2" aria-pressed="false">
-              <img src="./assets/formas-espaciais-mini.webp" alt="" /><span
-                ><small>Criação 3D</small>Estúdio de formas</span
-              >
-            </button>
+        <div class="measure cover-details">
+          <div>
+            <span>Interfaces</span><strong>Angular · React · TypeScript</strong>
           </div>
-          <a class="enter-world" id="enter-world" href="#projeto/atlas-de-rotas"
-            ><span>Testar Atlas de Rotas</span> <i data-icon="upRight"></i
+          <div>
+            <span>Backend e dados</span
+            ><strong>C# · .NET · Node.js · PostgreSQL</strong>
+          </div>
+          <a
+            href="https://www.linkedin.com/in/juan-veronez/"
+            target="_blank"
+            rel="noopener"
+            >Trajetória no LinkedIn <i data-icon="upRight"></i
           ></a>
         </div>
       </section>
@@ -164,8 +161,8 @@
           <div class="chapter-head">
             <h2>Projetos<span>.</span></h2>
             <p>
-              Abra o aplicativo, experimente as funções e consulte o código de
-              cada projeto.
+              Experimente os dois lados de um e-commerce com IA. No Ateliê, você
+              configura a loja. Na Órbita Supply, você faz a compra.
             </p>
           </div>
           <div class="index-toolbar">
@@ -204,6 +201,69 @@
               navegador.
             </p>
           </div>
+          <div class="orbit-lab">
+            <div class="universe-sky" aria-hidden="true"></div>
+            <div class="orbit-layout">
+              <div class="orbit-intro">
+                <h3>Órbitas interativas</h3>
+                <p>
+                  Escolha um mundo e gire a cena com o mouse, o toque ou as
+                  setas do teclado.
+                </p>
+              </div>
+              <div class="sculpture">
+                <div
+                  class="forms-stage"
+                  tabindex="0"
+                  role="group"
+                  aria-label="Planeta com anéis. Mova o ponteiro, arraste ou use as setas para girar."
+                >
+                  <img
+                    class="forms-poster"
+                    src="./assets/orbita-atlas-cena.webp"
+                    width="1200"
+                    height="790"
+                    alt="Planeta de faixas douradas, com anéis de poeira e duas luas."
+                    loading="lazy"
+                  />
+                </div>
+                <span class="motion-cue" aria-hidden="true"
+                  ><span class="cursor-cue">Mova o mouse para girar</span
+                  ><span class="touch-cue">Arraste para girar</span
+                  ><span class="key-cue">Use as setas para girar</span></span
+                >
+              </div>
+            </div>
+            <div class="orbit-dock">
+              <div
+                class="destination-picker"
+                role="group"
+                aria-label="Projetos em órbita"
+              >
+                <button type="button" data-destination="0" aria-pressed="true">
+                  <img src="./assets/orbita-atlas-cena-mini.webp" alt="" /><span
+                    ><small>Logística</small>Atlas de Rotas</span
+                  >
+                </button>
+                <button type="button" data-destination="1" aria-pressed="false">
+                  <img src="./assets/orbita-chat-cena-mini.webp" alt="" /><span
+                    ><small>Comunicação</small>ProjectChat</span
+                  >
+                </button>
+                <button type="button" data-destination="2" aria-pressed="false">
+                  <img src="./assets/formas-espaciais-mini.webp" alt="" /><span
+                    ><small>Criação 3D</small>Estúdio de formas</span
+                  >
+                </button>
+              </div>
+              <a
+                class="enter-world"
+                id="enter-world"
+                href="#projeto/atlas-de-rotas"
+                ><span>Testar Atlas de Rotas</span> <i data-icon="upRight"></i
+              ></a>
+            </div>
+          </div>
           <div id="lab-cards" class="experiment-grid"></div>
         </div>
       </section>
@@ -211,7 +271,7 @@
         <div class="measure bio-grid">
           <div>
             <p class="kicker"><span class="line-accent"></span> Sobre mim</p>
-            <h2>Juan<br /><em>Veronez.</em></h2>
+            <h2>Da infraestrutura<br /><em>ao produto.</em></h2>
           </div>
           <div class="bio-text">
             <p>

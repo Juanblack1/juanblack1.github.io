@@ -21,9 +21,10 @@ for (const fallback of [false, true]) {
           }
         })
       await page.setViewportSize({ width: 906, height: 857 })
-      await page.goto('/')
+      await page.goto('/#laboratorio')
       const stage = page.locator('.forms-stage[data-renderer]'),
         canvas = stage.locator('canvas')
+      await page.locator('.forms-stage').scrollIntoViewIfNeeded()
       await expect(canvas).toBeVisible()
       if (fallback)
         await expect(stage).toHaveAttribute('data-renderer', 'canvas')
@@ -55,9 +56,10 @@ test('arrastar no celular gira a cena sem abrir o estúdio', async ({
   })
   try {
     const page = await ctx.newPage()
-    await page.goto(baseURL)
+    await page.goto(new URL('/#laboratorio', baseURL).href)
     const stage = page.locator('.forms-stage[data-renderer]'),
       canvas = stage.locator('canvas')
+    await page.locator('.forms-stage').scrollIntoViewIfNeeded()
     await expect(canvas).toBeVisible()
     const box = await stage.boundingBox(),
       before = await signature(canvas)
@@ -91,9 +93,10 @@ test('movimento reduzido mantém a cena estável e permite girar com as setas', 
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/#laboratorio')
   const stage = page.locator('.forms-stage[data-renderer]'),
     canvas = stage.locator('canvas')
+  await page.locator('.forms-stage').scrollIntoViewIfNeeded()
   await expect(canvas).toBeVisible()
   // Compare sampled colors so compositor rounding cannot be mistaken for motion.
   async function sample() {
@@ -125,7 +128,7 @@ test('movimento reduzido mantém a cena estável e permite girar com as setas', 
 test('cada destino abre seu aplicativo e devolve o foco ao visitante', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/#laboratorio')
   for (const [name, id] of [
     ['Atlas de Rotas', 'atlas-de-rotas'],
     ['ProjectChat', 'projectchat'],

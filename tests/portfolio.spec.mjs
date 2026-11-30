@@ -1,5 +1,18 @@
 import { test, expect } from '@playwright/test'
 
+test('o projeto de abertura funciona e devolve o foco à capa', async ({ page }) => {
+  await page.goto('/')
+  const feature = page.getByRole('link', { name: 'Experimentar o Atlas de Rotas' })
+  await feature.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(page.locator('#demo-title')).toHaveText('Atlas de Rotas')
+  await page.getByRole('button', { name: 'Voltar ao portfólio' }).click()
+  await expect(feature).toBeFocused()
+  await page.getByRole('link', { name: 'Explorar projetos' }).click()
+  await expect(page).toHaveURL(/#projetos$/)
+  await expect(page.locator('.work-feature').first()).toContainText('Python')
+})
+
 test('o ícone do menu móvel abre os links e fecha após navegar', async ({
   page,
 }) => {

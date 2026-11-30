@@ -354,7 +354,7 @@ function software(canvas) {
 
 function start() {
   const stage = document.querySelector('.forms-stage'),
-    hero = stage?.closest('.opening')
+    hero = stage?.closest('.orbit-lab')
   if (!hero) return
   const scene = buildScene(),
     canvas = document.createElement('canvas')
@@ -597,4 +597,12 @@ function start() {
   resize()
 }
 
-start()
+const laboratory = document.querySelector('.orbit-lab')
+if (laboratory) {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return
+    observer.disconnect()
+    start()
+  }, { rootMargin: '350px' })
+  observer.observe(laboratory)
+}

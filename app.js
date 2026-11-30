@@ -1,4 +1,4 @@
-import { projects, experiments, profile } from './catalog.js?v=kit3'
+import { projects, experiments, profile } from './catalog.js?v=editorial-1'
 import { icons, icon, fold, esc, copy } from './ui.js'
 import { graphic } from './labs/graphics.js'
 
@@ -13,7 +13,7 @@ function projectCard(project, featured) {
     ? '<span class="work-open">Abrir aplicativo ' + icon('upRight') + '</span>'
     : '<span class="row-open" aria-hidden="true">' + icon('upRight') + '</span>'
   const file = project.id === 'hellen' ? 'hellen-screen' : project.image
-  return `<a class="project-card ${featured ? 'work-feature' : 'work-row'}" href="${project.official || '#projeto/' + project.id}" ${project.official ? 'target="_blank" rel="noopener"' : ''} aria-label="${project.official ? 'Abrir site oficial de' : 'Testar'} ${esc(project.name)}${project.official ? ' (nova aba)' : ''}"  style="--mat:${project.color}"><div class="work-picture"><img loading="lazy" src="./assets/${file}.webp" alt="" width="900" height="550"></div><div class="work-name"><span class="work-meta">${esc(featured ? project.group : project.tech)}</span><h3>${esc(project.name)}</h3></div><p class="work-desc">${esc(project.desc)}</p>${action}</a>`
+  return `<a class="project-card ${featured ? 'work-feature' : 'work-row'}" href="${project.official || '#projeto/' + project.id}" ${project.official ? 'target="_blank" rel="noopener"' : ''} aria-label="${project.official ? 'Abrir site oficial de' : 'Testar'} ${esc(project.name)}${project.official ? ' (nova aba)' : ''}"  style="--mat:${project.color}"><div class="work-picture"><img loading="lazy" src="./assets/${file}.webp" alt="" width="900" height="550"></div><div class="work-name"><span class="work-meta">${esc(project.tech)}</span><h3>${esc(project.name)}</h3></div><p class="work-desc">${esc(project.desc)}</p>${action}</a>`
 }
 function renderCatalog() {
   const term = fold(search.value.trim())
