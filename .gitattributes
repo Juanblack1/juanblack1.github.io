@@ -6,4 +6,3 @@
 vendor/cinco/assets/* linguist-vendored
 vendor/cinco/assets/*.js -diff
 vendor/cinco/assets/*.css -diff
-

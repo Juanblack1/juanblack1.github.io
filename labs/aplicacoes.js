@@ -168,18 +168,27 @@ export function projectchat(slot, signal) {
       render()
     }
   }
-  form.onsubmit = (e) => {
+  form.onsubmit = async (e) => {
     e.preventDefault()
     const text = form.message.value.trim()
     if (!text) return
-    const saved = get()
-    messages = [
-      ...(saved.length ? saved : messages),
-      { from: person, text },
-    ].slice(-60)
-    saveLocal(key, messages)
+    const message = { from: person, text }
     form.reset()
-    render()
+    function appendMessage() {
+      const saved = get()
+      messages = [...(saved.length ? saved : messages), message].slice(-60)
+      saveLocal(key, messages)
+    }
+    if (navigator.locks?.request) {
+      try {
+        await navigator.locks.request('jv.portfolio.' + key, appendMessage)
+      } catch {
+        appendMessage()
+      }
+    } else {
+      appendMessage()
+    }
+    if (!signal.aborted) render()
   }
   window.addEventListener(
     'storage',

@@ -197,9 +197,10 @@ function open(p) {
   body
     .querySelectorAll('[data-view]')
     .forEach((b) => (b.onclick = () => selectView(p, b.dataset.view)))
+  const shareStatus = body.querySelector('#share-status')
   body.querySelector('#share-project').onclick = async () => {
     const ok = await copy(location.href)
-    body.querySelector('#share-status').textContent = ok
+    shareStatus.textContent = ok
       ? 'Link copiado.'
       : 'Copie o endereço na barra do navegador.'
   }

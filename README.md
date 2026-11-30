@@ -8,6 +8,10 @@ Portfólio em português com um catálogo pesquisável, três ferramentas autora
 
 Na pasta que contém `index.html`, execute `python -m http.server 4178` ou `py -m http.server 4178` no Windows. Abra [o endereço local](http://localhost:4178). O site utiliza módulos JavaScript nativos. Os arquivos não precisam de compilação. Abrir o HTML diretamente por `file://` impede o carregamento de módulos em navegadores modernos.
 
+## Testes de regressão
+
+Com Node.js e Python instalados, execute `npm ci`, `npx playwright install chromium` e `npm test`. A suíte abre um servidor local e verifica o menu móvel, a busca, a exportação, as entradas longas e o envio simultâneo em duas abas. Para testar uma publicação, defina `PORTFOLIO_URL` com o endereço público antes de executar os testes.
+
 ## Ferramentas do laboratório
 
 | Ferramenta                                                                 | O que testar                                                                                                                                                                                                                                                                                      |

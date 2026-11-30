@@ -945,6 +945,16 @@ h2 {
   gap: 22px;
   align-items: start;
 }
+.tool-grid > * {
+  min-width: 0;
+}
+.tool :is(p, h3, h4, li, code, .result-big, .stat strong) {
+  overflow-wrap: anywhere;
+}
+.tool details {
+  max-width: 100%;
+  overflow-x: auto;
+}
 .tool .field {
   display: block;
   margin: 12px 0;
