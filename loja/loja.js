@@ -202,7 +202,11 @@ function filterProducts() {
   for (const b of $('#filters').children)
     b.setAttribute('aria-pressed', String(b.dataset.cat === category))
 }
-function showDetail(id) {
+async function showDetail(id) {
+  if (!snapshot.shop) {
+    try { await ensure() } catch (error) { announce(error.message); return }
+  }
+  if (!items[id]?.visible) return
   if (settings.pages?.product) {
     location.hash = 'produto/' + id
     return
